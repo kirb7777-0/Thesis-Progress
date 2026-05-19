@@ -72,6 +72,566 @@
             transition: background-color 0.5s ease;
         }
 
+        /* ═══════════════════════════════════════════════
+           COMPONENTS & BUDGET MANAGEMENT SYSTEM — STYLES
+           ═══════════════════════════════════════════════ */
+
+        #budget-module-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Summary Row of 4 Cards */
+        .bms-summary-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 16px;
+        }
+        @media(max-width: 1100px) { .bms-summary-row { grid-template-columns: 1fr 1fr; } }
+        @media(max-width: 600px) { .bms-summary-row { grid-template-columns: 1fr; } }
+
+        .bms-stat-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 20px 22px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+        }
+        .bms-stat-card:hover { transform: translateY(-2px); }
+        .bms-stat-icon {
+            width: 46px;
+            height: 46px;
+            background: var(--primary-glow);
+            color: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            transition: var(--transition-smooth);
+        }
+        .bms-stat-card:hover .bms-stat-icon { transform: scale(1.1); }
+        .bms-icon-green { background: rgba(16,185,129,0.1); color: var(--success); }
+        .bms-icon-orange { background: rgba(245,158,11,0.1); color: var(--warning); }
+        .bms-icon-blue { background: rgba(99,102,241,0.1); color: var(--accent); }
+        .bms-stat-body { flex: 1; }
+        .bms-stat-label { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+        .bms-stat-value { font-size: 1.5rem; font-weight: 800; color: var(--text-primary); letter-spacing: -1px; line-height: 1; }
+        .bms-stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; }
+        .bms-total-card { background: linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(224,254,254,0.4) 100%); border-color: rgba(6,182,212,0.2); }
+        [data-theme="dark"] .bms-total-card { background: linear-gradient(135deg, rgba(17,24,39,0.85) 0%, rgba(8,47,73,0.4) 100%); }
+        .bms-budget-status-ring {
+            position: absolute;
+            right: -12px;
+            top: -12px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            opacity: 0.08;
+            transition: background 0.5s ease;
+        }
+        .bms-budget-badge {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .bms-badge-green { background: rgba(16,185,129,0.12); color: var(--success); border: 1px solid rgba(16,185,129,0.25); }
+        .bms-badge-yellow { background: rgba(245,158,11,0.12); color: var(--warning); border: 1px solid rgba(245,158,11,0.25); }
+        .bms-badge-red { background: rgba(239,68,68,0.12); color: var(--danger); border: 1px solid rgba(239,68,68,0.25); }
+
+        /* Progress Bar Card */
+        .bms-progress-card { padding: 18px 24px; }
+        .bms-progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .bms-progress-track {
+            width: 100%;
+            height: 12px;
+            background: rgba(0,0,0,0.04);
+            border-radius: 30px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        [data-theme="dark"] .bms-progress-track { background: rgba(255,255,255,0.04); }
+        .bms-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 30px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .bms-progress-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: barShimmer 2s infinite linear;
+        }
+
+        /* Controls Bar */
+        .bms-controls-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 14px 20px;
+        }
+        .bms-search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+        }
+        .bms-search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        .bms-search-input {
+            width: 100%;
+            padding: 9px 14px 9px 36px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-base);
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+        .bms-search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        .bms-controls-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .bms-filter-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-base);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            outline: none;
+            cursor: pointer;
+        }
+        .bms-action-btn {
+            padding: 8px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+        .bms-action-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        .bms-export-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+        /* Category Accordion */
+        .bms-category-block {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background: var(--bg-card);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth);
+            margin-bottom: 0;
+        }
+        .bms-category-block:hover { border-color: rgba(6,182,212,0.25); box-shadow: var(--shadow-md); }
+
+        .bms-cat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
+            transition: var(--transition-smooth);
+            gap: 12px;
+        }
+        .bms-cat-header:hover { background: rgba(6,182,212,0.03); }
+        .bms-cat-left { display: flex; align-items: center; gap: 12px; }
+        .bms-cat-icon {
+            width: 34px;
+            height: 34px;
+            background: var(--primary-glow);
+            color: var(--primary);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+        .bms-cat-title { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); }
+        .bms-cat-right { display: flex; align-items: center; gap: 12px; }
+        .bms-cat-total { font-family: var(--mono-font); font-size: 0.88rem; font-weight: 700; color: var(--primary); }
+        .bms-cat-count-pill {
+            background: rgba(0,0,0,0.03);
+            border: 1px solid var(--border-color);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        [data-theme="dark"] .bms-cat-count-pill { background: rgba(255,255,255,0.04); }
+        .bms-cat-chevron { color: var(--text-muted); font-size: 0.85rem; transition: transform 0.3s ease; }
+        .bms-cat-header.open .bms-cat-chevron { transform: rotate(180deg); }
+
+        /* Table Body */
+        .bms-table-wrapper {
+            overflow-x: auto;
+            padding: 0 4px 4px 4px;
+        }
+        .bms-table-wrapper.collapsed { display: none; }
+        .bms-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .bms-table thead th {
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            background: rgba(0,0,0,0.015);
+            border-bottom: 1px solid var(--border-color);
+        }
+        [data-theme="dark"] .bms-table thead th { background: rgba(255,255,255,0.02); }
+        .bms-table tbody tr {
+            border-bottom: 1px solid rgba(226,232,240,0.5);
+            transition: background 0.2s ease;
+        }
+        [data-theme="dark"] .bms-table tbody tr { border-bottom-color: rgba(37,47,63,0.5); }
+        .bms-table tbody tr:hover { background: rgba(6,182,212,0.025); }
+        .bms-table tbody tr.bms-purchased-row { background: rgba(16,185,129,0.04); }
+        .bms-table tbody tr.bms-hidden-row { display: none; }
+        .bms-table td { padding: 10px 14px; vertical-align: middle; }
+
+        .bms-item-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--primary-glow);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+        .bms-item-name { font-weight: 600; color: var(--text-primary); font-size: 0.88rem; }
+
+        .bms-num-input {
+            width: 80px;
+            padding: 6px 9px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-base);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-family: var(--mono-font);
+            font-weight: 600;
+            outline: none;
+            text-align: right;
+            transition: var(--transition-smooth);
+        }
+        .bms-num-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        .bms-notes-input {
+            width: 120px;
+            padding: 6px 9px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-base);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+        .bms-notes-input:focus { border-color: rgba(99,102,241,0.4); box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+        .bms-subtotal-cell {
+            font-family: var(--mono-font);
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        /* Purchased Checkbox */
+        .bms-check-wrap { display: flex; justify-content: center; }
+        .bms-check {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--success);
+        }
+
+        /* Category Total Footer Row */
+        .bms-cat-footer-row td {
+            padding: 10px 14px;
+            font-weight: 700;
+            background: rgba(6,182,212,0.04);
+            border-top: 2px solid rgba(6,182,212,0.15);
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        /* Chart Panel */
+        .bms-chart-panel { padding: 24px; }
+        .bms-chart-inner {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .bms-chart-legend { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 200px; }
+        .bms-legend-item { display: flex; align-items: center; gap: 10px; }
+        .bms-legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+        .bms-legend-name { font-size: 0.82rem; color: var(--text-secondary); font-weight: 500; flex: 1; }
+        .bms-legend-val { font-family: var(--mono-font); font-size: 0.82rem; font-weight: 700; color: var(--text-primary); }
+        .bms-legend-pct { font-size: 0.75rem; color: var(--text-muted); margin-left: 4px; }
+
+        /* FAB Button */
+        .bms-fab {
+            position: fixed;
+            bottom: 36px;
+            right: 36px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            z-index: 900;
+            box-shadow: 0 8px 24px rgba(6,182,212,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+            animation: fabPulse 3s infinite ease-in-out;
+        }
+        .bms-fab:hover { transform: scale(1.1) rotate(90deg); box-shadow: 0 12px 32px rgba(6,182,212,0.5); }
+        @keyframes fabPulse {
+            0%, 100% { box-shadow: 0 8px 24px rgba(6,182,212,0.4); }
+            50% { box-shadow: 0 8px 32px rgba(6,182,212,0.65); }
+        }
+        @media(max-width: 600px) { .bms-fab { bottom: 20px; right: 20px; width: 50px; height: 50px; font-size: 1.2rem; } }
+
+        /* Modal */
+        .bms-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(6px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .bms-modal-overlay.open { display: flex; }
+        .bms-modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 480px;
+            box-shadow: var(--shadow-lg);
+            animation: modalSlideIn 0.3s cubic-bezier(0.4,0,0.2,1);
+            overflow: hidden;
+        }
+        @keyframes modalSlideIn { from { opacity:0; transform: translateY(20px) scale(0.97); } to { opacity:1; transform: none; } }
+        .bms-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .bms-modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+        .bms-modal-close:hover { background: rgba(239,68,68,0.1); color: var(--danger); }
+        .bms-modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+        .bms-modal-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: -6px; }
+        .bms-modal-input {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-base);
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+        .bms-modal-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        .bms-modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 16px 22px;
+            border-top: 1px solid var(--border-color);
+        }
+        .bms-modal-cancel {
+            padding: 9px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: var(--transition-smooth);
+        }
+        .bms-modal-cancel:hover { background: rgba(0,0,0,0.04); }
+        .bms-modal-submit {
+            padding: 9px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+        .bms-modal-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        /* Mobile card layout for BMS table */
+        @media(max-width: 768px) {
+            .bms-table thead { display: none; }
+            .bms-table tbody tr { display: block; margin: 8px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; }
+            .bms-table td { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border: none; font-size: 0.82rem; }
+            .bms-table td::before { content: attr(data-label); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; }
+            .bms-num-input { width: 70px; }
+            .bms-notes-input { width: 100px; }
+            .bms-controls-right { width: 100%; }
+        }
+
+        /* Estimated Budget Rows in Grand Total Card */
+        .bms-estimated-budget-row {
+            width: 100%;
+            border-top: 1px solid var(--border-color);
+            padding-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .bms-eb-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+        }
+        .bms-eb-entries { display: flex; flex-direction: column; gap: 5px; }
+        .bms-eb-entry {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(99,102,241,0.05);
+            border: 1px solid rgba(99,102,241,0.12);
+            border-radius: 8px;
+            padding: 7px 10px;
+            transition: var(--transition-smooth);
+        }
+        .bms-eb-entry:hover { border-color: rgba(99,102,241,0.28); background: rgba(99,102,241,0.09); }
+        .bms-eb-entry-name { flex: 1; font-size: 0.82rem; font-weight: 600; color: var(--text-primary); }
+        .bms-eb-entry-amount { font-family: var(--mono-font); font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+        .bms-eb-entry-note { font-size: 0.75rem; color: var(--text-muted); }
+        .bms-eb-entry-btns { display: flex; gap: 4px; }
+        .bms-eb-icon-btn {
+            width: 26px;
+            height: 26px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            transition: var(--transition-smooth);
+        }
+        .bms-eb-edit-btn { background: rgba(6,182,212,0.1); color: var(--primary); }
+        .bms-eb-edit-btn:hover { background: var(--primary); color: white; }
+        .bms-eb-del-btn { background: rgba(239,68,68,0.08); color: var(--danger); }
+        .bms-eb-del-btn:hover { background: var(--danger); color: white; }
+        .bms-eb-add-btn {
+            align-self: flex-start;
+            padding: 6px 12px;
+            border: 1px dashed rgba(6,182,212,0.35);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--primary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition-smooth);
+        }
+        .bms-eb-add-btn:hover { background: var(--primary-glow); border-style: solid; }
+        /* Over/Under row */
+        .bms-over-under-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid var(--border-color);
+            padding-top: 8px;
+            width: 100%;
+        }
+        .bms-over-under-lbl { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
+        .bms-over-under-val { font-size: 0.92rem; font-weight: 800; }
+
+        /* Print styles */
+        @media print {
+            body > * { display: none !important; }
+            #budget-module-section { display: block !important; }
+            .bms-fab, .bms-modal-overlay, nav.navbar, #particles-canvas, .app-loader { display: none !important; }
+            .bms-table-wrapper.collapsed { display: block !important; }
+        }
+
         /* Particles Layer */
         #particles-canvas {
             position: fixed;
@@ -436,67 +996,144 @@
             margin-top: 4px;
         }
 
-        /* Warning Pressure Meter Layout */
+        /* Warning Pressure Meter Layout — REDESIGNED */
         .pressure-meter-panel {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 0;
+            padding: 20px 22px;
         }
         .meter-header-flex {
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
+        .pressure-icon-box {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            background: rgba(16,185,129,0.12);
+            color: var(--success);
+            transition: var(--transition-smooth);
+            flex-shrink: 0;
+        }
         .pressure-status-pill {
-            padding: 6px 14px;
+            padding: 5px 13px;
             border-radius: 30px;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             color: white;
             background: var(--success);
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);
             transition: var(--transition-smooth);
+            white-space: nowrap;
         }
         .pressure-status-pill.zone-warning {
             background: var(--warning);
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3);
         }
         .pressure-status-pill.zone-danger {
             background: var(--danger);
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+            box-shadow: 0 3px 10px rgba(239, 68, 68, 0.35);
             animation: pulseAlert 1s infinite alternate;
         }
-        @keyframes pulseAlert { 0% { opacity: 0.8; transform: scale(0.98); } 100% { opacity: 1; transform: scale(1.02); box-shadow: 0 4px 20px rgba(239, 68, 68, 0.5); } }
+        @keyframes pulseAlert { 0% { opacity: 0.85; } 100% { opacity: 1; box-shadow: 0 4px 18px rgba(239, 68, 68, 0.55); } }
 
-        .bar-chassis-track {
-            width: 100%;
-            height: 24px;
-            background: rgba(0,0,0,0.04);
-            border-radius: 30px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
+        /* Segmented track */
+        .pressure-segmented-track {
             position: relative;
+            width: 100%;
+            height: 18px;
+            border-radius: 30px;
+            background: linear-gradient(90deg,
+                rgba(16,185,129,0.15) 0%, rgba(16,185,129,0.15) 33%,
+                rgba(245,158,11,0.15) 33%, rgba(245,158,11,0.15) 66%,
+                rgba(239,68,68,0.15) 66%, rgba(239,68,68,0.15) 100%);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-bottom: 6px;
         }
-        [data-theme="dark"] .bar-chassis-track { background: rgba(255,255,255,0.04); }
-        
-        .bar-fill-indicator {
+        .pressure-seg-fill {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, var(--success), #34d399);
             border-radius: 30px;
-            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1), background 0.5s ease;
+            transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.6s ease;
             position: relative;
+            overflow: hidden;
         }
-        .bar-fill-indicator::after {
+        .pressure-seg-fill::after {
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
             animation: barShimmer 2s infinite linear;
         }
-        @keyframes barShimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+        .pressure-seg-markers {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+        .pressure-marker {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--bg-base);
+            opacity: 0.7;
+            transform: translateX(-50%);
+        }
+        .pressure-zone-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .pressure-zone-lbl {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            flex: 1;
+            text-align: center;
+        }
+        .pressure-zone-lbl.zone-safe { color: var(--success); text-align: left; }
+        .pressure-zone-lbl.zone-warn { color: var(--warning); }
+        .pressure-zone-lbl.zone-crit { color: var(--danger); text-align: right; }
+        /* Stats row */
+        .pressure-stats-row {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+        .pressure-stat-item { flex: 1; text-align: center; }
+        .pressure-stat-val {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+            letter-spacing: -0.5px;
+        }
+        .pressure-stat-lbl {
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+        .pressure-stat-divider {
+            width: 1px;
+            height: 32px;
+            background: var(--border-color);
+            flex-shrink: 0;
+        }
 
         /* Core Workspace Double Grid Split Configuration */
         .workspace-split-grid {
@@ -1098,14 +1735,50 @@
                 </div>
             </div>
 
-            <!-- Danger Warning Status Pressure Meter Bar Indicator Layout -->
+            <!-- Deadline Pressure Index — Redesigned -->
             <div class="glass-panel pressure-meter-panel">
-                <div class="meter-header-flex">
-                    <span class="calc-block-label" style="color: var(--text-primary); font-weight:700;">Deadline Pressure Index</span>
+                <div class="meter-header-flex" style="margin-bottom:14px;">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <div class="pressure-icon-box" id="pressure-icon-box">
+                            <i class="fa-solid fa-gauge-high" id="pressure-icon"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);">Deadline Pressure Index</div>
+                            <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:1px;" id="pressure-deadline-label">Defense: Aug 10, 2026</div>
+                        </div>
+                    </div>
                     <span class="pressure-status-pill" id="pressure-status-badge">Safe Progress</span>
                 </div>
-                <div class="bar-chassis-track">
-                    <div class="bar-fill-indicator" id="pressure-bar-fill"></div>
+                <!-- Segmented pressure bar -->
+                <div class="pressure-segmented-track" id="pressure-segmented-track">
+                    <div class="pressure-seg-fill" id="pressure-bar-fill"></div>
+                    <div class="pressure-seg-markers">
+                        <span class="pressure-marker" style="left:33%"></span>
+                        <span class="pressure-marker" style="left:66%"></span>
+                    </div>
+                </div>
+                <!-- Zone labels -->
+                <div class="pressure-zone-labels">
+                    <span class="pressure-zone-lbl zone-safe">Safe</span>
+                    <span class="pressure-zone-lbl zone-warn">Warning</span>
+                    <span class="pressure-zone-lbl zone-crit">Critical</span>
+                </div>
+                <!-- Stats row -->
+                <div class="pressure-stats-row">
+                    <div class="pressure-stat-item">
+                        <div class="pressure-stat-val mono" id="pressure-pct-val">0%</div>
+                        <div class="pressure-stat-lbl">Working Days Used</div>
+                    </div>
+                    <div class="pressure-stat-divider"></div>
+                    <div class="pressure-stat-item">
+                        <div class="pressure-stat-val mono" id="pressure-days-left">—</div>
+                        <div class="pressure-stat-lbl">Working Days Left</div>
+                    </div>
+                    <div class="pressure-stat-divider"></div>
+                    <div class="pressure-stat-item">
+                        <div class="pressure-stat-val mono" id="pressure-urgency">—</div>
+                        <div class="pressure-stat-lbl">Urgency Level</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1214,6 +1887,195 @@
                     </div>
                 </div>
 
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- COMPONENTS & BUDGET MANAGEMENT SYSTEM — NEW FEATURE MODULE -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <div id="budget-module-section">
+
+            <!-- Section Headline -->
+            <div class="section-headline" style="margin-bottom: 0;">
+                <i class="fa-solid fa-boxes-stacked"></i> Components &amp; Budget Management System
+            </div>
+
+            <!-- Top Summary Dashboard Cards Row -->
+            <div class="bms-summary-row">
+                <!-- Grand Total + Estimated Budget -->
+                <div class="bms-stat-card bms-total-card glass-panel" style="flex-direction:column; align-items:flex-start; gap:10px;">
+                    <div style="display:flex; align-items:center; gap:12px; width:100%;">
+                        <div class="bms-stat-icon"><i class="fa-solid fa-peso-sign"></i></div>
+                        <div class="bms-stat-body" style="flex:1;">
+                            <div class="bms-stat-label">Grand Total (Components)</div>
+                            <div class="bms-stat-value mono" id="bms-grand-total">₱0.00</div>
+                        </div>
+                        <div class="bms-budget-status-ring" id="bms-status-ring"></div>
+                    </div>
+                    <!-- Estimated Budget Row -->
+                    <div class="bms-estimated-budget-row" id="bms-estimated-budget-row">
+                        <div class="bms-eb-label"><i class="fa-solid fa-wallet" style="color:var(--accent);margin-right:5px;"></i>Estimated Budget:</div>
+                        <div class="bms-eb-entries" id="bms-eb-entries">
+                            <!-- rendered by JS -->
+                        </div>
+                        <button class="bms-eb-add-btn" onclick="bmsOpenEBModal()" title="Add budget entry">
+                            <i class="fa-solid fa-plus"></i> Add Budget
+                        </button>
+                    </div>
+                    <!-- Over/Under indicator -->
+                    <div class="bms-over-under-row" id="bms-over-under-row" style="display:none;">
+                        <span class="bms-over-under-lbl" id="bms-over-under-lbl"></span>
+                        <span class="bms-over-under-val mono" id="bms-over-under-val"></span>
+                    </div>
+                </div>
+                <!-- Purchased Counter -->
+                <div class="bms-stat-card glass-panel">
+                    <div class="bms-stat-icon bms-icon-green"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="bms-stat-body">
+                        <div class="bms-stat-label">Purchased</div>
+                        <div class="bms-stat-value mono" id="bms-purchased-count">0</div>
+                        <div class="bms-stat-sub" id="bms-purchased-cost">₱0.00 spent</div>
+                    </div>
+                </div>
+                <!-- Remaining Counter -->
+                <div class="bms-stat-card glass-panel">
+                    <div class="bms-stat-icon bms-icon-orange"><i class="fa-solid fa-cart-shopping"></i></div>
+                    <div class="bms-stat-body">
+                        <div class="bms-stat-label">Remaining to Buy</div>
+                        <div class="bms-stat-value mono" id="bms-remaining-count">0</div>
+                        <div class="bms-stat-sub" id="bms-remaining-cost">₱0.00 left</div>
+                    </div>
+                </div>
+                <!-- Budget Indicator -->
+                <div class="bms-stat-card glass-panel">
+                    <div class="bms-stat-icon bms-icon-blue"><i class="fa-solid fa-gauge-high"></i></div>
+                    <div class="bms-stat-body">
+                        <div class="bms-stat-label">Budget Status</div>
+                        <div class="bms-stat-value mono" id="bms-budget-label" style="font-size:1.1rem;">Tracking...</div>
+                    </div>
+                    <div class="bms-budget-badge" id="bms-budget-badge">—</div>
+                </div>
+            </div>
+
+            <!-- Purchase Progress Bar -->
+            <div class="glass-panel bms-progress-card">
+                <div class="bms-progress-header">
+                    <span style="font-weight:700; font-size:0.9rem;">Purchasing Progress</span>
+                    <span class="mono" style="font-size:0.85rem; color:var(--primary);" id="bms-progress-pct">0%</span>
+                </div>
+                <div class="bms-progress-track">
+                    <div class="bms-progress-fill" id="bms-progress-fill" style="width:0%"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.78rem; color:var(--text-muted);">
+                    <span id="bms-progress-label-left">0 items purchased</span>
+                    <span id="bms-progress-label-right">0 items remaining</span>
+                </div>
+            </div>
+
+            <!-- Controls Bar: Search + Filter + Buttons -->
+            <div class="bms-controls-bar glass-panel">
+                <div class="bms-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass bms-search-icon"></i>
+                    <input class="bms-search-input" id="bms-search-input" type="text" placeholder="Search components..." oninput="bmsFilterComponents()" />
+                </div>
+                <div class="bms-controls-right">
+                    <select class="bms-filter-select" id="bms-filter-status" onchange="bmsFilterComponents()">
+                        <option value="all">All Items</option>
+                        <option value="purchased">Purchased Only</option>
+                        <option value="pending">Pending Only</option>
+                    </select>
+                    <button class="bms-action-btn bms-expand-all-btn" onclick="bmsToggleAllCategories(true)">
+                        <i class="fa-solid fa-chevron-down"></i> Expand All
+                    </button>
+                    <button class="bms-action-btn" onclick="bmsToggleAllCategories(false)">
+                        <i class="fa-solid fa-chevron-up"></i> Collapse All
+                    </button>
+                    <button class="bms-action-btn bms-export-btn" onclick="bmsPrintBudgetSummary()">
+                        <i class="fa-solid fa-print"></i> Export/Print
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category Accordion Sections -->
+            <div id="bms-categories-mount"></div>
+
+            <!-- Cost Distribution Chart -->
+            <div class="glass-panel bms-chart-panel">
+                <div class="section-headline" style="font-size:1rem; margin-bottom:16px;">
+                    <i class="fa-solid fa-chart-pie"></i> Cost Distribution by Category
+                </div>
+                <div class="bms-chart-inner">
+                    <canvas id="bms-donut-canvas" width="220" height="220"></canvas>
+                    <div class="bms-chart-legend" id="bms-chart-legend"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Floating Add Custom Component Button -->
+        <button class="bms-fab" id="bms-fab-btn" onclick="bmsOpenAddModal()" title="Add Custom Component">
+            <i class="fa-solid fa-plus"></i>
+        </button>
+
+        <!-- Add Custom Component Modal -->
+        <div class="bms-modal-overlay" id="bms-modal-overlay" onclick="bmsCloseModal(event)">
+            <div class="bms-modal-box">
+                <div class="bms-modal-header">
+                    <span><i class="fa-solid fa-circle-plus" style="color:var(--primary); margin-right:8px;"></i>Add Custom Component</span>
+                    <button class="bms-modal-close" onclick="bmsCloseAddModal()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="bms-modal-body">
+                    <label class="bms-modal-label">Category</label>
+                    <select class="bms-modal-input" id="bms-modal-category">
+                        <option value="0">Core Controller Components</option>
+                        <option value="1">Display &amp; Interface</option>
+                        <option value="2">Fluid Dispensing Hardware</option>
+                        <option value="3">Electronics &amp; Control</option>
+                        <option value="4">Power Supply &amp; Safety</option>
+                        <option value="5">Enclosure &amp; Mechanical</option>
+                    </select>
+                    <label class="bms-modal-label">Component Name</label>
+                    <input class="bms-modal-input" id="bms-modal-name" type="text" placeholder="e.g. Servo Motor" />
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div>
+                            <label class="bms-modal-label">Quantity</label>
+                            <input class="bms-modal-input" id="bms-modal-qty" type="number" min="1" value="1" />
+                        </div>
+                        <div>
+                            <label class="bms-modal-label">Unit Price (₱)</label>
+                            <input class="bms-modal-input" id="bms-modal-price" type="number" min="0" step="0.01" value="0" />
+                        </div>
+                    </div>
+                    <label class="bms-modal-label">Notes (optional)</label>
+                    <input class="bms-modal-input" id="bms-modal-notes" type="text" placeholder="Any notes..." />
+                </div>
+                <div class="bms-modal-footer">
+                    <button class="bms-modal-cancel" onclick="bmsCloseAddModal()">Cancel</button>
+                    <button class="bms-modal-submit" onclick="bmsSubmitCustomComponent()"><i class="fa-solid fa-plus"></i> Add Component</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estimated Budget Add/Edit Modal -->
+        <div class="bms-modal-overlay" id="bms-eb-modal-overlay" onclick="bmsCloseEBModal(event)">
+            <div class="bms-modal-box">
+                <div class="bms-modal-header">
+                    <span id="bms-eb-modal-title"><i class="fa-solid fa-wallet" style="color:var(--accent); margin-right:8px;"></i>Add Budget Entry</span>
+                    <button class="bms-modal-close" onclick="bmsCloseEBModalDirect()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="bms-modal-body">
+                    <input type="hidden" id="bms-eb-edit-id" value="" />
+                    <label class="bms-modal-label">Budget Label</label>
+                    <input class="bms-modal-input" id="bms-eb-modal-label" type="text" placeholder="e.g. Initial Allowance, Group Fund..." />
+                    <label class="bms-modal-label">Amount (₱)</label>
+                    <input class="bms-modal-input" id="bms-eb-modal-amount" type="number" min="0" step="0.01" value="0" />
+                    <label class="bms-modal-label">Notes (optional)</label>
+                    <input class="bms-modal-input" id="bms-eb-modal-notes" type="text" placeholder="Source, purpose..." />
+                </div>
+                <div class="bms-modal-footer">
+                    <button class="bms-modal-cancel" onclick="bmsCloseEBModalDirect()">Cancel</button>
+                    <button class="bms-modal-submit" id="bms-eb-modal-submit-btn" onclick="bmsSubmitEBEntry()"><i class="fa-solid fa-check"></i> Save Entry</button>
+                </div>
             </div>
         </div>
 
@@ -1425,22 +2287,33 @@
         function computeTrueOperationalTimelineMetrics() {
             const currentSystemEpochTime = new Date();
             const targetDeadlineDateObject = new Date(FIXED_TARGET_DEFENSE_EPOCH);
+            const projectStartDateObject = new Date(STARTING_PROJECT_HORIZON_EPOCH);
 
             if (currentSystemEpochTime >= targetDeadlineDateObject) {
-                return { months: 0, weeks: 0, netWorkingDays: 0, hours: 0, minutes: 0, seconds: 0, totalDevelopmentHours: 0 };
+                return { months: 0, weeks: 0, netWorkingDays: 0, hours: 0, minutes: 0, seconds: 0, totalDevelopmentHours: 0, totalProjectWorkingDays: 0, workingDaysElapsed: 0 };
             }
 
-            // Loop and trace true working day intervals across the calendar matrix
+            // Count remaining working days (today → deadline)
             let calendarEvaluationCursor = new Date(currentSystemEpochTime.getTime());
             let computedNetWorkingDaysCount = 0;
-
             while (calendarEvaluationCursor <= targetDeadlineDateObject) {
                 const dayOfWeekNumericalIdx = calendarEvaluationCursor.getDay();
-                if (dayOfWeekNumericalIdx !== 0 && dayOfWeekNumericalIdx !== 6) { // Skip Sunday(0) and Saturday(6)
+                if (dayOfWeekNumericalIdx !== 0 && dayOfWeekNumericalIdx !== 6) {
                     computedNetWorkingDaysCount++;
                 }
                 calendarEvaluationCursor.setDate(calendarEvaluationCursor.getDate() + 1);
             }
+
+            // Count total working days in the whole project (start → deadline)
+            let totalCursor = new Date(projectStartDateObject.getTime());
+            let totalProjectWorkingDays = 0;
+            while (totalCursor <= targetDeadlineDateObject) {
+                const d = totalCursor.getDay();
+                if (d !== 0 && d !== 6) totalProjectWorkingDays++;
+                totalCursor.setDate(totalCursor.getDate() + 1);
+            }
+
+            const workingDaysElapsed = totalProjectWorkingDays - computedNetWorkingDaysCount;
 
             const rawDeltaTimeMilliseconds = FIXED_TARGET_DEFENSE_EPOCH - currentSystemEpochTime.getTime();
             const absoluteTotalSeconds = Math.floor(rawDeltaTimeMilliseconds / 1000);
@@ -1457,7 +2330,9 @@
                 hours: absoluteTotalHours % 24,
                 minutes: absoluteTotalMinutes % 60,
                 seconds: absoluteTotalSeconds % 60,
-                totalDevelopmentHours: computedNetWorkingDaysCount * 8
+                totalDevelopmentHours: computedNetWorkingDaysCount * 8,
+                totalProjectWorkingDays,
+                workingDaysElapsed
             };
         }
 
@@ -1476,29 +2351,48 @@
             document.getElementById('calc-dev-hours').innerText = timeVector.totalDevelopmentHours.toLocaleString();
 
             const currentSystemEpochTime = new Date();
-            const fullLifecycleSpanRange = FIXED_TARGET_DEFENSE_EPOCH - STARTING_PROJECT_HORIZON_EPOCH;
-            const absoluteElapsedLifecycleSpan = currentSystemEpochTime.getTime() - STARTING_PROJECT_HORIZON_EPOCH;
-            
-            let lifecycleCompletionRatio = (absoluteElapsedLifecycleSpan / fullLifecycleSpanRange) * 100;
-            lifecycleCompletionRatio = Math.max(0, Math.min(100, lifecycleCompletionRatio));
 
             const pressureBarFillNode = document.getElementById('pressure-bar-fill');
             const pressureStatusBadgeNode = document.getElementById('pressure-status-badge');
+            const pressureIconBox = document.getElementById('pressure-icon-box');
+            const pressureIcon = document.getElementById('pressure-icon');
+            const pressurePctVal = document.getElementById('pressure-pct-val');
+            const pressureDaysLeft = document.getElementById('pressure-days-left');
+            const pressureUrgency = document.getElementById('pressure-urgency');
 
-            pressureBarFillNode.style.width = `${lifecycleCompletionRatio}%`;
+            // Pressure bar = working days CONSUMED / total project working days (same source as countdown)
+            const workingDaysPressurePct = timeVector.totalProjectWorkingDays > 0
+                ? Math.max(0, Math.min(100, (timeVector.workingDaysElapsed / timeVector.totalProjectWorkingDays) * 100))
+                : 0;
 
+            pressureBarFillNode.style.width = `${workingDaysPressurePct}%`;
+            // Time Elapsed = working days used out of total
+            if (pressurePctVal) pressurePctVal.textContent = workingDaysPressurePct.toFixed(1) + '%';
+            // Working days left — same number shown in countdown "Days" tile
+            if (pressureDaysLeft) pressureDaysLeft.textContent = timeVector.netWorkingDays + 'wd';
+
+            // Zone + urgency — driven by netWorkingDays (exact same value as cnt-days)
             if (timeVector.netWorkingDays > 60) {
                 pressureStatusBadgeNode.innerText = "Safe Progress";
                 pressureStatusBadgeNode.className = "pressure-status-pill";
                 pressureBarFillNode.style.background = "linear-gradient(90deg, #10b981, #34d399)";
+                if (pressureIconBox) { pressureIconBox.style.background='rgba(16,185,129,0.12)'; pressureIconBox.style.color='var(--success)'; }
+                if (pressureIcon) pressureIcon.className = 'fa-solid fa-gauge';
+                if (pressureUrgency) { pressureUrgency.textContent = 'Low'; pressureUrgency.style.color = 'var(--success)'; }
             } else if (timeVector.netWorkingDays <= 60 && timeVector.netWorkingDays > 25) {
                 pressureStatusBadgeNode.innerText = "Warning Zone";
                 pressureStatusBadgeNode.className = "pressure-status-pill zone-warning";
                 pressureBarFillNode.style.background = "linear-gradient(90deg, #f59e0b, #fbbf24)";
+                if (pressureIconBox) { pressureIconBox.style.background='rgba(245,158,11,0.12)'; pressureIconBox.style.color='var(--warning)'; }
+                if (pressureIcon) pressureIcon.className = 'fa-solid fa-gauge-high';
+                if (pressureUrgency) { pressureUrgency.textContent = 'Medium'; pressureUrgency.style.color = 'var(--warning)'; }
             } else {
                 pressureStatusBadgeNode.innerText = "Critical Deadline";
                 pressureStatusBadgeNode.className = "pressure-status-pill zone-danger";
                 pressureBarFillNode.style.background = "linear-gradient(90deg, #ef4444, #f87171)";
+                if (pressureIconBox) { pressureIconBox.style.background='rgba(239,68,68,0.12)'; pressureIconBox.style.color='var(--danger)'; }
+                if (pressureIcon) pressureIcon.className = 'fa-solid fa-gauge-max';
+                if (pressureUrgency) { pressureUrgency.textContent = 'Critical!'; pressureUrgency.style.color = 'var(--danger)'; }
             }
 
             const liveClockDigitsNode = document.getElementById('live-clock-digits');
@@ -2007,6 +2901,603 @@
             standardizeBackgroundCanvasViewportSize();
             buildAestheticParticlesChassisMatrixPool();
         });
+
+        /* ═══════════════════════════════════════════════
+           COMPONENTS & BUDGET MANAGEMENT SYSTEM — ENGINE
+           ═══════════════════════════════════════════════ */
+
+        const BMS_STORAGE_KEY = 'thesis_bms_data_v1';
+
+        const BMS_CATEGORY_ICONS = [
+            'fa-solid fa-microchip',
+            'fa-solid fa-display',
+            'fa-solid fa-droplet',
+            'fa-solid fa-bolt',
+            'fa-solid fa-plug',
+            'fa-solid fa-box'
+        ];
+
+        const BMS_CHART_COLORS = [
+            '#06b6d4', '#3b82f6', '#6366f1', '#10b981', '#f59e0b', '#ef4444'
+        ];
+
+        const BMS_DEFAULT_DATA = [
+            {
+                id: 'cat0', title: 'Core Controller Components',
+                items: [
+                    { id: 'c0_0', name: 'Arduino Mega 2560', qty: 1, price: 850, purchased: false, notes: '' },
+                    { id: 'c0_1', name: 'Raspberry Pi 4B', qty: 1, price: 3500, purchased: false, notes: '' },
+                    { id: 'c0_2', name: 'MicroSD Card', qty: 1, price: 350, purchased: false, notes: '' }
+                ]
+            },
+            {
+                id: 'cat1', title: 'Display & Interface',
+                items: [
+                    { id: 'c1_0', name: 'Touchscreen LCD Monitor', qty: 1, price: 2800, purchased: false, notes: '' },
+                    { id: 'c1_1', name: 'HDMI Cable', qty: 1, price: 180, purchased: false, notes: '' },
+                    { id: 'c1_2', name: 'USB Cable (Type-A to A/B)', qty: 2, price: 90, purchased: false, notes: '' }
+                ]
+            },
+            {
+                id: 'cat2', title: 'Fluid Dispensing Hardware',
+                items: [
+                    { id: 'c2_0', name: 'Peristaltic Pump', qty: 4, price: 650, purchased: false, notes: '' },
+                    { id: 'c2_1', name: 'Silicone Tubing', qty: 2, price: 120, purchased: false, notes: '' },
+                    { id: 'c2_2', name: 'Bottle Containers', qty: 4, price: 85, purchased: false, notes: '' },
+                    { id: 'c2_3', name: 'Nozzle / Dispense Tip', qty: 4, price: 55, purchased: false, notes: '' },
+                    { id: 'c2_4', name: 'Cup Holder / Drip Tray', qty: 1, price: 320, purchased: false, notes: '' }
+                ]
+            },
+            {
+                id: 'cat3', title: 'Electronics & Control',
+                items: [
+                    { id: 'c3_0', name: '4-Channel Relay Module', qty: 2, price: 185, purchased: false, notes: '' },
+                    { id: 'c3_1', name: 'Coin Acceptor', qty: 1, price: 750, purchased: false, notes: '' },
+                    { id: 'c3_2', name: 'USB-to-Serial Adapter', qty: 1, price: 220, purchased: false, notes: '' },
+                    { id: 'c3_3', name: 'Breadboard / Prototype PCB', qty: 2, price: 95, purchased: false, notes: '' },
+                    { id: 'c3_4', name: 'Jumper Wires', qty: 1, price: 75, purchased: false, notes: '' }
+                ]
+            },
+            {
+                id: 'cat4', title: 'Power Supply & Safety',
+                items: [
+                    { id: 'c4_0', name: '12V DC Power Supply (Main)', qty: 1, price: 580, purchased: false, notes: '' },
+                    { id: 'c4_1', name: '5V 3A USB-C Power Supply', qty: 1, price: 280, purchased: false, notes: '' },
+                    { id: 'c4_2', name: 'DC Buck Converter (12V to 5V)', qty: 1, price: 145, purchased: false, notes: '' },
+                    { id: 'c4_3', name: 'Fuse + Holder', qty: 2, price: 45, purchased: false, notes: '' },
+                    { id: 'c4_4', name: 'Power Distribution Block', qty: 1, price: 175, purchased: false, notes: '' },
+                    { id: 'c4_5', name: 'Cooling Fan', qty: 1, price: 120, purchased: false, notes: '' }
+                ]
+            },
+            {
+                id: 'cat5', title: 'Enclosure & Mechanical',
+                items: [
+                    { id: 'c5_0', name: 'Acrylic Sheet (Clear)', qty: 4, price: 280, purchased: false, notes: '' },
+                    { id: 'c5_1', name: 'L-Brackets + M3 Screws', qty: 1, price: 95, purchased: false, notes: '' },
+                    { id: 'c5_2', name: 'Acrylic Cement / Hot Glue', qty: 2, price: 65, purchased: false, notes: '' },
+                    { id: 'c5_3', name: 'Anti-Slip Rubber Feet', qty: 4, price: 25, purchased: false, notes: '' }
+                ]
+            }
+        ];
+
+        let bmsData = [];
+
+        function bmsLoadData() {
+            try {
+                const saved = localStorage.getItem(BMS_STORAGE_KEY);
+                if (saved) {
+                    bmsData = JSON.parse(saved);
+                } else {
+                    bmsData = JSON.parse(JSON.stringify(BMS_DEFAULT_DATA));
+                }
+            } catch(e) {
+                bmsData = JSON.parse(JSON.stringify(BMS_DEFAULT_DATA));
+            }
+        }
+
+        function bmsSaveData() {
+            try {
+                localStorage.setItem(BMS_STORAGE_KEY, JSON.stringify(bmsData));
+            } catch(e) {}
+        }
+
+        function bmsFmt(val) {
+            return '₱' + Number(val).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function bmsAnimateNumber(el, target, prefix='₱', decimals=2) {
+            const current = parseFloat(el.dataset.animVal || '0');
+            const duration = 500;
+            const startTime = performance.now();
+            function step(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const val = current + (target - current) * eased;
+                if (decimals > 0) {
+                    el.textContent = prefix + val.toLocaleString('en-PH', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+                } else {
+                    el.textContent = Math.round(val);
+                }
+                if (progress < 1) requestAnimationFrame(step);
+                else el.dataset.animVal = target;
+            }
+            requestAnimationFrame(step);
+        }
+
+        function bmsGetCategoryTotal(cat) {
+            return cat.items.reduce((sum, item) => sum + item.qty * item.price, 0);
+        }
+
+        function bmsUpdateSummary() {
+            let grandTotal = 0, purchasedCount = 0, totalCount = 0;
+            let purchasedCost = 0, remainingCost = 0;
+
+            bmsData.forEach(cat => {
+                cat.items.forEach(item => {
+                    const sub = item.qty * item.price;
+                    grandTotal += sub;
+                    totalCount++;
+                    if (item.purchased) { purchasedCount++; purchasedCost += sub; }
+                    else { remainingCost += sub; }
+                });
+            });
+
+            const remainingCount = totalCount - purchasedCount;
+            const pct = totalCount > 0 ? (purchasedCount / totalCount * 100) : 0;
+
+            // Animate grand total
+            const gtEl = document.getElementById('bms-grand-total');
+            bmsAnimateNumber(gtEl, grandTotal, '₱', 2);
+
+            document.getElementById('bms-purchased-count').textContent = purchasedCount;
+            document.getElementById('bms-purchased-cost').textContent = bmsFmt(purchasedCost) + ' spent';
+            document.getElementById('bms-remaining-count').textContent = remainingCount;
+            document.getElementById('bms-remaining-cost').textContent = bmsFmt(remainingCost) + ' left';
+
+            // Progress bar
+            const fill = document.getElementById('bms-progress-fill');
+            fill.style.width = pct.toFixed(1) + '%';
+            document.getElementById('bms-progress-pct').textContent = pct.toFixed(1) + '%';
+            document.getElementById('bms-progress-label-left').textContent = purchasedCount + ' items purchased';
+            document.getElementById('bms-progress-label-right').textContent = remainingCount + ' items remaining';
+
+            // Budget status
+            const budgetLabel = document.getElementById('bms-budget-label');
+            const budgetBadge = document.getElementById('bms-budget-badge');
+            const ring = document.getElementById('bms-status-ring');
+            if (grandTotal < 10000) {
+                budgetLabel.textContent = 'Affordable';
+                budgetBadge.textContent = '● Affordable';
+                budgetBadge.className = 'bms-budget-badge bms-badge-green';
+                ring.style.background = 'var(--success)';
+            } else if (grandTotal < 20000) {
+                budgetLabel.textContent = 'Moderate';
+                budgetBadge.textContent = '● Moderate';
+                budgetBadge.className = 'bms-budget-badge bms-badge-yellow';
+                ring.style.background = 'var(--warning)';
+            } else {
+                budgetLabel.textContent = 'High Budget';
+                budgetBadge.textContent = '● High Cost';
+                budgetBadge.className = 'bms-budget-badge bms-badge-red';
+                ring.style.background = 'var(--danger)';
+            }
+
+            // Update category totals in headers
+            bmsData.forEach((cat, ci) => {
+                const el = document.getElementById('bms-cat-total-' + cat.id);
+                if (el) el.textContent = bmsFmt(bmsGetCategoryTotal(cat));
+                const countEl = document.getElementById('bms-cat-count-' + cat.id);
+                if (countEl) {
+                    const pCount = cat.items.filter(i => i.purchased).length;
+                    countEl.textContent = pCount + '/' + cat.items.length + ' bought';
+                }
+            });
+
+            bmsDrawDonutChart();
+            bmsUpdateOverUnder();
+        }
+
+        function bmsRenderCategories() {
+            const mount = document.getElementById('bms-categories-mount');
+            mount.innerHTML = '';
+            bmsData.forEach((cat, ci) => {
+                const block = document.createElement('div');
+                block.className = 'bms-category-block';
+                block.id = 'bms-cat-block-' + cat.id;
+
+                const isOpen = cat._open !== false;
+
+                block.innerHTML = `
+                <button class="bms-cat-header ${isOpen ? 'open' : ''}" onclick="bmsToggleCategory('${cat.id}', this)">
+                    <div class="bms-cat-left">
+                        <div class="bms-cat-icon"><i class="${BMS_CATEGORY_ICONS[ci] || 'fa-solid fa-box'}"></i></div>
+                        <div class="bms-cat-title">${cat.title}</div>
+                    </div>
+                    <div class="bms-cat-right">
+                        <span class="bms-cat-count-pill" id="bms-cat-count-${cat.id}">0/${cat.items.length} bought</span>
+                        <span class="bms-cat-total mono" id="bms-cat-total-${cat.id}">${bmsFmt(bmsGetCategoryTotal(cat))}</span>
+                        <i class="fa-solid fa-chevron-down bms-cat-chevron"></i>
+                    </div>
+                </button>
+                <div class="bms-table-wrapper ${isOpen ? '' : 'collapsed'}" id="bms-table-wrapper-${cat.id}">
+                    <table class="bms-table">
+                        <thead>
+                            <tr>
+                                <th style="width:36px;">#</th>
+                                <th>Component</th>
+                                <th>Qty</th>
+                                <th>Unit Price (₱)</th>
+                                <th>Subtotal</th>
+                                <th style="text-align:center;">Purchased</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bms-tbody-${cat.id}">
+                        </tbody>
+                        <tfoot>
+                            <tr class="bms-cat-footer-row">
+                                <td colspan="4" style="text-align:right; padding-right:10px;">Category Total:</td>
+                                <td class="mono" id="bms-cat-footer-total-${cat.id}" style="font-weight:800; color:var(--primary); font-family:var(--mono-font);">${bmsFmt(bmsGetCategoryTotal(cat))}</td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>`;
+                mount.appendChild(block);
+                bmsRenderCategoryRows(cat.id);
+            });
+        }
+
+        function bmsRenderCategoryRows(catId) {
+            const cat = bmsData.find(c => c.id === catId);
+            if (!cat) return;
+            const tbody = document.getElementById('bms-tbody-' + catId);
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            cat.items.forEach((item, idx) => {
+                const sub = item.qty * item.price;
+                const tr = document.createElement('tr');
+                tr.id = 'bms-row-' + item.id;
+                tr.className = item.purchased ? 'bms-purchased-row' : '';
+                tr.innerHTML = `
+                    <td data-label=""><div class="bms-item-icon"><i class="${BMS_CATEGORY_ICONS[bmsData.indexOf(cat)] || 'fa-solid fa-box'}"></i></div></td>
+                    <td data-label="Component"><span class="bms-item-name" style="${item.purchased ? 'text-decoration:line-through; opacity:0.55;' : ''}">${item.name}</span></td>
+                    <td data-label="Qty">
+                        <input class="bms-num-input" type="number" min="0" step="1" value="${item.qty}" 
+                            oninput="bmsUpdateItem('${catId}','${item.id}','qty',this.value)" />
+                    </td>
+                    <td data-label="Unit Price">
+                        <input class="bms-num-input" type="number" min="0" step="0.01" value="${item.price}" 
+                            oninput="bmsUpdateItem('${catId}','${item.id}','price',this.value)" />
+                    </td>
+                    <td data-label="Subtotal">
+                        <span class="bms-subtotal-cell" id="bms-sub-${item.id}">${bmsFmt(sub)}</span>
+                    </td>
+                    <td data-label="Purchased">
+                        <div class="bms-check-wrap">
+                            <input class="bms-check" type="checkbox" ${item.purchased ? 'checked' : ''}
+                                onchange="bmsUpdateItem('${catId}','${item.id}','purchased',this.checked)" />
+                        </div>
+                    </td>
+                    <td data-label="Notes">
+                        <input class="bms-notes-input" type="text" placeholder="notes..." value="${item.notes || ''}"
+                            oninput="bmsUpdateItem('${catId}','${item.id}','notes',this.value)" />
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function bmsUpdateItem(catId, itemId, field, value) {
+            const cat = bmsData.find(c => c.id === catId);
+            if (!cat) return;
+            const item = cat.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (field === 'qty') item.qty = Math.max(0, parseFloat(value) || 0);
+            else if (field === 'price') item.price = Math.max(0, parseFloat(value) || 0);
+            else if (field === 'purchased') item.purchased = value;
+            else if (field === 'notes') item.notes = value;
+
+            // Update subtotal cell
+            const subEl = document.getElementById('bms-sub-' + itemId);
+            if (subEl) subEl.textContent = bmsFmt(item.qty * item.price);
+
+            // Update row style
+            const row = document.getElementById('bms-row-' + itemId);
+            if (row) {
+                row.className = item.purchased ? 'bms-purchased-row' : '';
+                const nameEl = row.querySelector('.bms-item-name');
+                if (nameEl) nameEl.style.cssText = item.purchased ? 'text-decoration:line-through; opacity:0.55;' : '';
+            }
+
+            // Update category footer total
+            const footEl = document.getElementById('bms-cat-footer-total-' + catId);
+            if (footEl) footEl.textContent = bmsFmt(bmsGetCategoryTotal(cat));
+
+            bmsSaveData();
+            bmsUpdateSummary();
+        }
+
+        function bmsToggleCategory(catId, btn) {
+            const wrapper = document.getElementById('bms-table-wrapper-' + catId);
+            const cat = bmsData.find(c => c.id === catId);
+            if (!wrapper) return;
+            const isNowOpen = wrapper.classList.contains('collapsed');
+            wrapper.classList.toggle('collapsed', !isNowOpen);
+            btn.classList.toggle('open', isNowOpen);
+            if (cat) cat._open = isNowOpen;
+            bmsSaveData();
+        }
+
+        function bmsToggleAllCategories(open) {
+            bmsData.forEach(cat => {
+                const wrapper = document.getElementById('bms-table-wrapper-' + cat.id);
+                const btn = document.querySelector(`#bms-cat-block-${cat.id} .bms-cat-header`);
+                if (wrapper) wrapper.classList.toggle('collapsed', !open);
+                if (btn) btn.classList.toggle('open', open);
+                cat._open = open;
+            });
+            bmsSaveData();
+        }
+
+        function bmsFilterComponents() {
+            const query = document.getElementById('bms-search-input').value.toLowerCase().trim();
+            const status = document.getElementById('bms-filter-status').value;
+
+            bmsData.forEach(cat => {
+                let catHasVisible = false;
+                cat.items.forEach(item => {
+                    const row = document.getElementById('bms-row-' + item.id);
+                    if (!row) return;
+                    const nameMatch = item.name.toLowerCase().includes(query);
+                    const statusMatch = status === 'all' ||
+                        (status === 'purchased' && item.purchased) ||
+                        (status === 'pending' && !item.purchased);
+                    const visible = nameMatch && statusMatch;
+                    row.classList.toggle('bms-hidden-row', !visible);
+                    if (visible) catHasVisible = true;
+                });
+                const block = document.getElementById('bms-cat-block-' + cat.id);
+                if (block) block.style.display = catHasVisible ? '' : 'none';
+            });
+        }
+
+        function bmsOpenAddModal() {
+            document.getElementById('bms-modal-overlay').classList.add('open');
+            document.getElementById('bms-modal-name').focus();
+        }
+        function bmsCloseAddModal() {
+            document.getElementById('bms-modal-overlay').classList.remove('open');
+        }
+        function bmsCloseModal(e) {
+            if (e.target === document.getElementById('bms-modal-overlay')) bmsCloseAddModal();
+        }
+
+        function bmsSubmitCustomComponent() {
+            const name = document.getElementById('bms-modal-name').value.trim();
+            if (!name) { document.getElementById('bms-modal-name').focus(); return; }
+            const catIdx = parseInt(document.getElementById('bms-modal-category').value);
+            const qty = Math.max(1, parseFloat(document.getElementById('bms-modal-qty').value) || 1);
+            const price = Math.max(0, parseFloat(document.getElementById('bms-modal-price').value) || 0);
+            const notes = document.getElementById('bms-modal-notes').value.trim();
+            const cat = bmsData[catIdx];
+            if (!cat) return;
+            const newItem = {
+                id: 'custom_' + Date.now(),
+                name, qty, price, purchased: false, notes
+            };
+            cat.items.push(newItem);
+            bmsCloseAddModal();
+            // Reset modal inputs
+            document.getElementById('bms-modal-name').value = '';
+            document.getElementById('bms-modal-qty').value = 1;
+            document.getElementById('bms-modal-price').value = 0;
+            document.getElementById('bms-modal-notes').value = '';
+            bmsSaveData();
+            bmsRenderCategoryRows(cat.id);
+            bmsUpdateSummary();
+            triggerSynthesizedBeepFX(660, 0.08, 'sine');
+        }
+
+        function bmsDrawDonutChart() {
+            const canvas = document.getElementById('bms-donut-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width, H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            const totals = bmsData.map(cat => bmsGetCategoryTotal(cat));
+            const grand = totals.reduce((a, b) => a + b, 0);
+            if (grand === 0) return;
+
+            const cx = W / 2, cy = H / 2, r = 88, inner = 54;
+            let startAngle = -Math.PI / 2;
+
+            totals.forEach((val, i) => {
+                if (val === 0) return;
+                const sweep = (val / grand) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, startAngle, startAngle + sweep);
+                ctx.closePath();
+                ctx.fillStyle = BMS_CHART_COLORS[i % BMS_CHART_COLORS.length];
+                ctx.fill();
+                startAngle += sweep;
+            });
+
+            // Donut hole
+            ctx.beginPath();
+            ctx.arc(cx, cy, inner, 0, Math.PI * 2);
+            ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--bg-card').trim() || '#fff';
+            ctx.fill();
+
+            // Center text
+            ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-primary').trim() || '#0f172a';
+            ctx.font = 'bold 15px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(bmsFmt(grand).replace('₱','₱'), cx, cy - 8);
+            ctx.font = '10px Plus Jakarta Sans, sans-serif';
+            ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-muted').trim() || '#94a3b8';
+            ctx.fillText('TOTAL', cx, cy + 10);
+
+            // Legend
+            const legend = document.getElementById('bms-chart-legend');
+            legend.innerHTML = '';
+            bmsData.forEach((cat, i) => {
+                const val = totals[i];
+                const pct = grand > 0 ? (val / grand * 100).toFixed(1) : '0.0';
+                const div = document.createElement('div');
+                div.className = 'bms-legend-item';
+                div.innerHTML = `<div class="bms-legend-dot" style="background:${BMS_CHART_COLORS[i % BMS_CHART_COLORS.length]}"></div>
+                    <span class="bms-legend-name">${cat.title}</span>
+                    <span class="bms-legend-val">${bmsFmt(val)}</span>
+                    <span class="bms-legend-pct">${pct}%</span>`;
+                legend.appendChild(div);
+            });
+        }
+
+        function bmsPrintBudgetSummary() {
+            window.print();
+            triggerSynthesizedBeepFX(440, 0.07, 'sine');
+        }
+
+        /* ═════════════════════════════════
+           ESTIMATED BUDGET CRUD ENGINE
+           ═════════════════════════════════ */
+        const BMS_EB_KEY = 'thesis_bms_estimated_budgets_v1';
+        let bmsEBList = [];
+
+        function bmsLoadEB() {
+            try {
+                const s = localStorage.getItem(BMS_EB_KEY);
+                bmsEBList = s ? JSON.parse(s) : [];
+            } catch(e) { bmsEBList = []; }
+        }
+        function bmsSaveEB() {
+            try { localStorage.setItem(BMS_EB_KEY, JSON.stringify(bmsEBList)); } catch(e) {}
+        }
+
+        function bmsRenderEBEntries() {
+            const container = document.getElementById('bms-eb-entries');
+            if (!container) return;
+            container.innerHTML = '';
+            if (bmsEBList.length === 0) {
+                container.innerHTML = '<div style="font-size:0.78rem;color:var(--text-muted);font-style:italic;">No budget entries yet. Click "Add Budget" to start.</div>';
+            } else {
+                bmsEBList.forEach(eb => {
+                    const div = document.createElement('div');
+                    div.className = 'bms-eb-entry';
+                    div.innerHTML = `
+                        <div style="flex:1;">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span class="bms-eb-entry-name">${eb.label}</span>
+                                <span class="bms-eb-entry-amount">${bmsFmt(eb.amount)}</span>
+                            </div>
+                            ${eb.notes ? `<div class="bms-eb-entry-note">${eb.notes}</div>` : ''}
+                        </div>
+                        <div class="bms-eb-entry-btns">
+                            <button class="bms-eb-icon-btn bms-eb-edit-btn" onclick="bmsOpenEBModal('${eb.id}')" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                            <button class="bms-eb-icon-btn bms-eb-del-btn" onclick="bmsDeleteEB('${eb.id}')" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                        </div>`;
+                    container.appendChild(div);
+                });
+            }
+            bmsUpdateOverUnder();
+        }
+
+        function bmsUpdateOverUnder() {
+            const totalBudget = bmsEBList.reduce((s, e) => s + e.amount, 0);
+            const grandTotal = bmsData.reduce((s, cat) => s + cat.items.reduce((ss, i) => ss + i.qty * i.price, 0), 0);
+            const row = document.getElementById('bms-over-under-row');
+            const lbl = document.getElementById('bms-over-under-lbl');
+            const val = document.getElementById('bms-over-under-val');
+            if (!row || !lbl || !val) return;
+            if (bmsEBList.length === 0) { row.style.display = 'none'; return; }
+            row.style.display = 'flex';
+            const diff = totalBudget - grandTotal;
+            if (diff >= 0) {
+                lbl.textContent = `Budget (${bmsFmt(totalBudget)}) — Under by:`;
+                val.textContent = bmsFmt(diff);
+                val.style.color = 'var(--success)';
+            } else {
+                lbl.textContent = `Budget (${bmsFmt(totalBudget)}) — Over by:`;
+                val.textContent = bmsFmt(Math.abs(diff));
+                val.style.color = 'var(--danger)';
+            }
+        }
+
+        function bmsOpenEBModal(editId = null) {
+            const title = document.getElementById('bms-eb-modal-title');
+            const submitBtn = document.getElementById('bms-eb-modal-submit-btn');
+            const editIdEl = document.getElementById('bms-eb-edit-id');
+            if (editId) {
+                const entry = bmsEBList.find(e => e.id === editId);
+                if (!entry) return;
+                title.innerHTML = '<i class="fa-solid fa-pen" style="color:var(--accent);margin-right:8px;"></i>Edit Budget Entry';
+                submitBtn.innerHTML = '<i class="fa-solid fa-check"></i> Update Entry';
+                editIdEl.value = editId;
+                document.getElementById('bms-eb-modal-label').value = entry.label;
+                document.getElementById('bms-eb-modal-amount').value = entry.amount;
+                document.getElementById('bms-eb-modal-notes').value = entry.notes || '';
+            } else {
+                title.innerHTML = '<i class="fa-solid fa-wallet" style="color:var(--accent);margin-right:8px;"></i>Add Budget Entry';
+                submitBtn.innerHTML = '<i class="fa-solid fa-check"></i> Save Entry';
+                editIdEl.value = '';
+                document.getElementById('bms-eb-modal-label').value = '';
+                document.getElementById('bms-eb-modal-amount').value = 0;
+                document.getElementById('bms-eb-modal-notes').value = '';
+            }
+            document.getElementById('bms-eb-modal-overlay').classList.add('open');
+            document.getElementById('bms-eb-modal-label').focus();
+        }
+        function bmsCloseEBModal(e) {
+            if (e && e.target !== document.getElementById('bms-eb-modal-overlay')) return;
+            document.getElementById('bms-eb-modal-overlay').classList.remove('open');
+        }
+        function bmsCloseEBModalDirect() {
+            document.getElementById('bms-eb-modal-overlay').classList.remove('open');
+        }
+
+        function bmsSubmitEBEntry() {
+            const label = document.getElementById('bms-eb-modal-label').value.trim();
+            if (!label) { document.getElementById('bms-eb-modal-label').focus(); return; }
+            const amount = Math.max(0, parseFloat(document.getElementById('bms-eb-modal-amount').value) || 0);
+            const notes = document.getElementById('bms-eb-modal-notes').value.trim();
+            const editId = document.getElementById('bms-eb-edit-id').value;
+            if (editId) {
+                const entry = bmsEBList.find(e => e.id === editId);
+                if (entry) { entry.label = label; entry.amount = amount; entry.notes = notes; }
+            } else {
+                bmsEBList.push({ id: 'eb_' + Date.now(), label, amount, notes });
+            }
+            bmsSaveEB();
+            document.getElementById('bms-eb-modal-overlay').classList.remove('open');
+            bmsRenderEBEntries();
+            triggerSynthesizedBeepFX(660, 0.08, 'sine');
+        }
+
+        function bmsDeleteEB(id) {
+            bmsEBList = bmsEBList.filter(e => e.id !== id);
+            bmsSaveEB();
+            bmsRenderEBEntries();
+            triggerSynthesizedBeepFX(300, 0.08, 'sawtooth');
+        }
+
+        // Boot the BMS module
+        function bootBMSModule() {
+            bmsLoadData();
+            bmsLoadEB();
+            bmsRenderCategories();
+            bmsUpdateSummary();
+            bmsRenderEBEntries();
+        }
+
+        window.addEventListener('load', () => {
+            // Run after a slight delay so the main dashboard finishes first
+            setTimeout(bootBMSModule, 200);
+        });
+
     </script>
 </body>
 </html>
