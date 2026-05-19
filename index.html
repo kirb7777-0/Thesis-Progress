@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THESIS PROGRESS | CpE Thesis Dashboard</title>
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Premium Light Theme (Default) */
+            --bg-base: #f8fafc;
+            --bg-surface: rgba(255, 255, 255, 0.75);
+            --bg-card: #ffffff;
+            --border-color: rgba(226, 232, 240, 0.8);
+            
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            
+            --primary: #06b6d4;
+            --primary-glow: rgba(6, 182, 212, 0.15);
+            --secondary: #3b82f6;
+            --accent: #6366f1;
+            
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            
+            --glass-blur: 16px;
+            --shadow-sm: 0 2px 8px -1px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 12px 24px -4px rgba(15, 23, 42, 0.06), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+            --shadow-lg: 0 20px 32px -6px rgba(15, 23, 42, 0.08);
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --mono-font: 'JetBrains Mono', monospace;
+        }
+
+        /* Dark Mode Adjustments */
+        [data-theme="dark"] {
+            --bg-base: #0b0f19;
+            --bg-surface: rgba(17, 24, 39, 0.75);
+            --bg-card: #111827;
+            --border-color: rgba(37, 47, 63, 0.6);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --primary-glow: rgba(6, 182, 212, 0.3);
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease;
+        }
+
+        /* Particles Layer */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Global App Loader */
+        .app-loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-base);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .loader-hub {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .loader-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 4px solid transparent;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+        }
+        .loader-ring:nth-child(2) {
+            width: 80%;
+            height: 80%;
+            border-top-color: var(--secondary);
+            animation-duration: 0.8s;
+            animation-direction: reverse;
+        }
+        .loader-logo {
+            font-size: 1.8rem;
+            color: var(--primary);
+            animation: pulseGlow 1.5s infinite ease-in-out;
+        }
+        .loader-text {
+            margin-top: 24px;
+            font-family: var(--mono-font);
+            font-size: 0.85rem;
+            letter-spacing: 4px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes pulseGlow { 0%, 100% { opacity: 0.6; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.05); } }
+
+        /* Typography Utilities */
+        h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.5px; }
+        .mono { font-family: var(--mono-font); }
+
+        /* Shared Components */
+        .glass-panel {
+            background: var(--bg-surface);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+        .glass-panel:hover {
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(6, 182, 212, 0.3);
+        }
+
+        /* Layout Structure */
+        .app-layout {
+            position: relative;
+            z-index: 1;
+            padding-top: 80px;
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            padding-left: 24px;
+            padding-right: 24px;
+            padding-bottom: 40px;
+        }
+
+        /* Sticky Navigation */
+        nav.navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: var(--bg-surface);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-shadow: var(--shadow-sm);
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+        .nav-brand i {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+            font-size: 1.1rem;
+        }
+        .nav-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--primary-glow);
+        }
+
+        /* Main Hero Header Layout */
+        .hero-section {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+            margin-top: 16px;
+        }
+        @media (max-width: 1100px) {
+            .hero-section { grid-template-columns: 1fr; }
+        }
+
+        .hero-main-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(236,254,255,0.4) 100%);
+        }
+        [data-theme="dark"] .hero-main-card {
+            background: linear-gradient(135deg, rgba(17,24,39,0.8) 0%, rgba(8,47,73,0.3) 100%);
+        }
+
+        .hero-badge {
+            align-self: flex-start;
+            background: var(--primary-glow);
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(6, 182, 212, 0.2);
+        }
+        .hero-title-container h1 {
+            font-size: 2.75rem;
+            line-height: 1.15;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--text-primary) 30%, var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .typewriter-subtitle {
+            font-family: var(--mono-font);
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            min-height: 24px;
+            border-right: 2px solid var(--primary);
+            width: fit-content;
+            padding-right: 4px;
+            animation: blinkCursor 0.75s step-end infinite;
+            margin-bottom: 24px;
+        }
+        @keyframes blinkCursor { from, to { border-color: transparent } 50% { border-color: var(--primary); } }
+
+        .system-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .tag-pill {
+            background: rgba(0,0,0,0.03);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        [data-theme="dark"] .tag-pill { background: rgba(255,255,255,0.03); }
+        .tag-pill i { color: var(--primary); }
+
+        /* System Metrics Panel Right Side */
+        .weather-countdown-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: none;
+        }
+        .weather-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .live-clock-container {
+            font-family: var(--mono-font);
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+        .live-date-str {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+        .weather-icon-box {
+            font-size: 2.25rem;
+            animation: floatAnimation 4s ease-in-out infinite;
+        }
+        @keyframes floatAnimation {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(5deg); }
+        }
+        .weather-bottom {
+            margin-top: 40px;
+        }
+        .weather-stat-row {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid rgba(255,255,255,0.15);
+            padding-top: 12px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+        }
+        .weather-stat-label { opacity: 0.75; font-weight: 500; }
+        .weather-stat-value { font-family: var(--mono-font); font-weight: 700; }
+
+        /* Countdown Grid Module */
+        .section-headline {
+            font-size: 1.25rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-headline::after {
+            content: '';
+            flex-grow: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+        .section-headline i { color: var(--primary); }
+
+        .countdown-display-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 16px;
+        }
+        @media (max-width: 900px) { .countdown-display-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 550px) { .countdown-display-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .countdown-time-card {
+            text-align: center;
+            padding: 20px 14px;
+            background: var(--bg-card);
+        }
+        .time-value-digits {
+            font-family: var(--mono-font);
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1;
+            color: var(--primary);
+            letter-spacing: -1px;
+            margin-bottom: 6px;
+        }
+        .time-label-string {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        /* Combined Stats Grid Row */
+        .secondary-metrics-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 900px) { .secondary-metrics-row { grid-template-columns: 1fr; } }
+
+        .calculated-hours-card {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            text-align: center;
+        }
+        .calc-block-value {
+            font-family: var(--mono-font);
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -1px;
+        }
+        .calc-block-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Warning Pressure Meter Layout */
+        .pressure-meter-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .meter-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .pressure-status-pill {
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: white;
+            background: var(--success);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+            transition: var(--transition-smooth);
+        }
+        .pressure-status-pill.zone-warning {
+            background: var(--warning);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+        }
+        .pressure-status-pill.zone-danger {
+            background: var(--danger);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+            animation: pulseAlert 1s infinite alternate;
+        }
+        @keyframes pulseAlert { 0% { opacity: 0.8; transform: scale(0.98); } 100% { opacity: 1; transform: scale(1.02); box-shadow: 0 4px 20px rgba(239, 68, 68, 0.5); } }
+
+        .bar-chassis-track {
+            width: 100%;
+            height: 24px;
+            background: rgba(0,0,0,0.04);
+            border-radius: 30px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+        [data-theme="dark"] .bar-chassis-track { background: rgba(255,255,255,0.04); }
+        
+        .bar-fill-indicator {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--success), #34d399);
+            border-radius: 30px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1), background 0.5s ease;
+            position: relative;
+        }
+        .bar-fill-indicator::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: barShimmer 2s infinite linear;
+        }
+        @keyframes barShimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+        /* Core Workspace Double Grid Split Configuration */
+        .workspace-split-grid {
+            display: grid;
+            grid-template-columns: 1fr 450px;
+            gap: 24px;
+        }
+        @media (max-width: 1250px) {
+            .workspace-split-grid { grid-template-columns: 1fr; }
+        }
+
+        /* NEW UNIFIED PROGRESS TRACKER ARCHITECTURE */
+        .unified-progress-hero {
+            display: grid;
+            grid-template-columns: 160px 1fr;
+            gap: 28px;
+            align-items: center;
+            background: linear-gradient(135deg, var(--bg-card) 0%, rgba(6, 182, 212, 0.03) 100%);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+        @media(max-width: 600px) {
+            .unified-progress-hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+        }
+
+        .macro-circular-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+        }
+        .macro-circular-container svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+        .macro-circular-container circle {
+            fill: none;
+            stroke-width: 10;
+            stroke-linecap: round;
+        }
+        .macro-circular-container .track {
+            stroke: rgba(0,0,0,0.04);
+        }
+        [data-theme="dark"] .macro-circular-container .track { stroke: rgba(255,255,255,0.05); }
+        .macro-circular-container .fill {
+            stroke: url(#cyan-blue-gradient);
+            stroke-dasharray: 408;
+            stroke-dashoffset: 408;
+            transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .macro-percentage-readout {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .macro-percentage-readout .num {
+            font-family: var(--mono-font);
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+        .macro-percentage-readout .unit {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        .progress-meta-summary-block {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .motivational-status-headline {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+            transition: var(--transition-smooth);
+        }
+        .completion-statistics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 6px;
+        }
+        @media(max-width: 450px) {
+            .completion-statistics-grid { grid-template-columns: 1fr; gap: 8px; }
+        }
+        .stat-mini-pill {
+            background: rgba(0,0,0,0.02);
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+        }
+        [data-theme="dark"] .stat-mini-pill { background: rgba(255,255,255,0.02); }
+        .stat-mini-pill .lbl {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .stat-mini-pill .val {
+            font-family: var(--mono-font);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 2px;
+        }
+
+        /* ENGINEERING CHECKLIST SEGMENTS */
+        .engineering-accordion-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .checklist-phase-card {
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth);
+        }
+        .checklist-phase-card:hover {
+            border-color: rgba(6, 182, 212, 0.25);
+            box-shadow: var(--shadow-md);
+        }
+        .phase-header-trigger {
+            width: 100%;
+            padding: 18px 24px;
+            background: transparent;
+            border: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            text-align: left;
+        }
+        .phase-title-flex {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .phase-icon-box {
+            width: 36px;
+            height: 36px;
+            background: var(--primary-glow);
+            color: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        .phase-title-text {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .phase-completion-tag {
+            font-family: var(--mono-font);
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: rgba(0,0,0,0.03);
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: var(--text-secondary);
+        }
+        [data-theme="dark"] .phase-completion-tag { background: rgba(255,255,255,0.04); }
+
+        .phase-tasks-wrapper {
+            padding: 0 24px 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        /* TASK ITEM ROWS STYLE */
+        .task-item-row {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(0,0,0,0.01);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            user-select: none;
+        }
+        [data-theme="dark"] .task-item-row { background: rgba(255,255,255,0.01); }
+        .task-item-row:hover {
+            background: rgba(6, 182, 212, 0.02);
+            border-color: rgba(6, 182, 212, 0.2);
+            transform: translateX(4px);
+        }
+        
+        .custom-checkbox-node {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--text-muted);
+            border-radius: 6px;
+            margin-right: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+            flex-shrink: 0;
+            background: var(--bg-card);
+        }
+        .custom-checkbox-node i {
+            font-size: 0.7rem;
+            color: white;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: var(--transition-smooth);
+        }
+        
+        .task-label-string {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: var(--transition-smooth);
+        }
+
+        /* Checkbox Activated Trigger Transformations */
+        .task-item-row.task-completed-state {
+            border-color: rgba(16, 185, 129, 0.2) !important;
+            background: rgba(16, 185, 129, 0.02) !important;
+        }
+        .task-item-row.task-completed-state .custom-checkbox-node {
+            background: var(--success);
+            border-color: var(--success);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+        }
+        .task-item-row.task-completed-state .custom-checkbox-node i {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .task-item-row.task-completed-state .task-label-string {
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        /* Right Hand Column Modules: Calendar, Tasks, Game */
+        .sidebar-stack-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Interactive Dashboard Calendar */
+        .calendar-component-panel {
+            background: var(--bg-card);
+        }
+        .calendar-nav-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .calendar-nav-row h4 {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-primary);
+        }
+        .calendar-nav-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .calendar-grid-chassis {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            text-align: center;
+        }
+        .calendar-header-day {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding-bottom: 6px;
+        }
+        .calendar-grid-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 8px;
+            color: var(--text-primary);
+            transition: var(--transition-smooth);
+            background: rgba(0,0,0,0.01);
+            position: relative;
+        }
+        [data-theme="dark"] .calendar-grid-cell { background: rgba(255,255,255,0.01); }
+        
+        .calendar-grid-cell.cell-weekend {
+            background: rgba(239, 68, 68, 0.03);
+            color: var(--text-muted);
+        }
+        .calendar-grid-cell.cell-today {
+            background: var(--primary) !important;
+            color: white !important;
+            font-weight: 700;
+            box-shadow: 0 4px 12px var(--primary-glow);
+        }
+        .calendar-grid-cell.cell-deadline {
+            background: var(--danger) !important;
+            color: white !important;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+            animation: pulseAlert 1s infinite alternate;
+        }
+        .calendar-grid-cell.cell-out {
+            opacity: 0.25;
+        }
+
+        /* Widgets: Motivational & Challenges Tasks */
+        .motivational-widget-panel {
+            background: linear-gradient(135deg, rgba(99,102,241,0.03) 0%, rgba(6,182,212,0.03) 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .quote-icon-mark {
+            font-size: 1.5rem;
+            color: var(--primary);
+            opacity: 0.4;
+        }
+        .quote-string-render {
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+        .notification-mini-card {
+            background: var(--bg-card);
+            border-left: 3px solid var(--accent);
+            padding: 10px 14px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            font-size: 0.8rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Interactive Shaker Game Chassis Section */
+        .arcade-cabinet-wrapper {
+            background: var(--bg-card);
+            overflow: hidden;
+        }
+        .game-controls-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .game-level-selector {
+            display: flex;
+            background: rgba(0,0,0,0.03);
+            padding: 2px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        [data-theme="dark"] .game-level-selector { background: rgba(255,255,255,0.03); }
+        
+        .level-select-tab {
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 6px;
+            transition: var(--transition-smooth);
+        }
+        .level-select-tab.active-tab {
+            background: var(--primary);
+            color: white;
+        }
+
+        .game-viewport-container {
+            position: relative;
+            width: 100%;
+            height: 260px;
+            background: #0f172a;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            box-shadow: inset 0 4px 20px rgba(0,0,0,0.6);
+            border: 2px solid var(--border-color);
+        }
+        #game-screen-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .game-overlay-screen {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            z-index: 10;
+        }
+        .game-overlay-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .game-overlay-desc {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            max-width: 240px;
+            line-height: 1.4;
+        }
+        .game-action-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 4px 12px var(--primary-glow);
+            transition: var(--transition-smooth);
+        }
+        .game-action-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(6, 182, 212, 0.4);
+        }
+
+        /* Footer Metadata Layout */
+        footer.dashboard-footer {
+            text-align: center;
+            padding-top: 24px;
+            font-family: var(--mono-font);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Mobile Utility Adjustments */
+        @media (max-width: 768px) {
+            nav.navbar { padding: 0 20px; }
+            .app-layout { padding-left: 12px; padding-right: 12px; }
+            .hero-main-card { padding: 24px; }
+            .hero-title-container h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <!-- Global Canvas for Background Particles -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- App System Entry Loader screen -->
+    <div class="app-loader" id="global-app-loader">
+        <div class="loader-hub">
+            <div class="loader-ring"></div>
+            <div class="loader-ring"></div>
+            <i class="fa-solid fa-flask loader-logo"></i>
+        </div>
+        <div class="loader-text">Initializing Telemetry Module...</div>
+    </div>
+
+    <!-- Application Top Navigation Bar Grid -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fa-solid fa-microchip"></i>
+            <span>Mission Control</span>
+        </div>
+        <div class="nav-actions">
+            <button class="nav-btn" id="theme-toggle-trigger" title="Toggle Theme" onclick="toggleDashboardThemeSpec()">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <button class="nav-btn" id="fullscreen-toggle-trigger" title="Maximize Monitor Layout" onclick="toggleScreenExpansionState()">
+                <i class="fa-solid fa-expand"></i>
+            </button>
+            <button class="nav-btn" id="audio-toggle-trigger" title="System Mute Controls" onclick="toggleAudioMuteState()">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Global Workspace Dashboard Grid Chassis Layout -->
+    <div class="app-layout">
+        
+        <!-- Hero and Weather-style Clock Layout Grid Column -->
+        <div class="hero-section">
+            <div class="glass-panel hero-main-card">
+                <div class="hero-badge">System Status: Active Dev Mode</div>
+                <div class="hero-title-container">
+                    <h1>Final Defense Matrix</h1>
+                </div>
+                <div class="typewriter-subtitle" id="typewriter-target"></div>
+                <div class="system-tags">
+                    <div class="tag-pill"><i class="fa-solid fa-microchip"></i>Arduino Mega 2560</div>
+                    <div class="tag-pill"><i class="fa-solid fa-cubes"></i>Raspberry Pi 4B</div>
+                    <div class="tag-pill"><i class="fa-solid fa-faucet"></i>Peristaltic Array</div>
+                    <div class="tag-pill"><i class="fa-solid fa-coins"></i>Coin Validator</div>
+                </div>
+            </div>
+
+            <!-- Meteorological Weather style countdown card component -->
+            <div class="glass-panel weather-countdown-card">
+                <div class="weather-top">
+                    <div>
+                        <div class="live-clock-container" id="live-clock-digits">00:00:00 AM</div>
+                        <div class="live-date-str" id="live-date-string">Monday, May 18, 2026</div>
+                    </div>
+                    <div class="weather-icon-box">
+                        <i class="fa-solid fa-glass-martini-alt"></i>
+                    </div>
+                </div>
+                <div class="weather-bottom">
+                    <div class="weather-stat-row">
+                        <span class="weather-stat-label">Target Milestones</span>
+                        <span class="weather-stat-value" style="color: #67e8f9;">Final Defense</span>
+                    </div>
+                    <div class="weather-stat-row">
+                        <span class="weather-stat-label">Deadline Reference</span>
+                        <span class="weather-stat-value">Aug 10, 2026</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Realtime Business Calendar Countdown Section Panel Layout -->
+        <div>
+            <div class="section-headline">
+                <i class="fa-solid fa-stopwatch"></i> Real-Time Telemetry Countdown (Mon-Fri Execution Only)
+            </div>
+            <div class="countdown-display-grid">
+                <div class="glass-panel countdown-time-card">
+                    <div class="time-value-digits" id="cnt-months">00</div>
+                    <div class="time-label-string">Months</div>
+                </div>
+                <div class="glass-panel countdown-time-card">
+                    <div class="time-value-digits" id="cnt-weeks">00</div>
+                    <div class="time-label-string">Weeks</div>
+                </div>
+                <div class="glass-panel countdown-time-card">
+                    <div class="time-value-digits" id="cnt-days">00</div>
+                    <div class="time-label-string">Days</div>
+                </div>
+                <div class="glass-panel countdown-time-card">
+                    <div class="time-value-digits" id="cnt-hours">00</div>
+                    <div class="time-label-string">Hours</div>
+                </div>
+                <div class="glass-panel countdown-time-card">
+                    <div class="time-value-digits" id="cnt-minutes">00</div>
+                    <div class="time-label-string">Minutes</div>
+                </div>
+                <div class="glass-panel countdown-time-card">
+                    <div class="time-value-digits" id="cnt-seconds">00</div>
+                    <div class="time-label-string">Seconds</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metric Extra Calculations: Working Days & Net Development Blocks -->
+        <div class="secondary-metrics-row">
+            <div class="glass-panel calculated-hours-card">
+                <div>
+                    <div class="calc-block-value" id="calc-working-days">000</div>
+                    <div class="calc-block-label">Net Working Days Left</div>
+                </div>
+                <div style="width: 1px; height: 50px; background: var(--border-color);"></div>
+                <div>
+                    <div class="calc-block-value" id="calc-dev-hours">0,000</div>
+                    <div class="calc-block-label">Total Dev Hours Remaining</div>
+                </div>
+            </div>
+
+            <!-- Danger Warning Status Pressure Meter Bar Indicator Layout -->
+            <div class="glass-panel pressure-meter-panel">
+                <div class="meter-header-flex">
+                    <span class="calc-block-label" style="color: var(--text-primary); font-weight:700;">Deadline Pressure Index</span>
+                    <span class="pressure-status-pill" id="pressure-status-badge">Safe Progress</span>
+                </div>
+                <div class="bar-chassis-track">
+                    <div class="bar-fill-indicator" id="pressure-bar-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Master Workspace Double Grid Configuration Split -->
+        <div class="workspace-split-grid">
+            
+            <!-- Left Side Column Area: Unified Engineering Tracker Engine -->
+            <div class="glass-panel" style="display: flex; flex-direction: column;">
+                <div class="section-headline" style="margin-bottom: 24px;">
+                    <i class="fa-solid fa-screwdriver-wrench"></i> Vending Machine Development Progress
+                </div>
+
+                <!-- Unified Macro Tracker Card Module -->
+                <div class="unified-progress-hero">
+                    <div class="macro-circular-container">
+                        <svg>
+                            <defs>
+                                <linearGradient id="cyan-blue-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#06b6d4" />
+                                    <stop offset="100%" stop-color="#3b82f6" />
+                                </linearGradient>
+                            </defs>
+                            <circle class="track" cx="70" cy="70" r="65"></circle>
+                            <circle class="fill" id="macro-svg-ring-fill" cx="70" cy="70" r="65"></circle>
+                        </svg>
+                        <div class="macro-percentage-readout">
+                            <span class="num" id="macro-percentage-num">0%</span>
+                            <span class="unit">Done</span>
+                        </div>
+                    </div>
+                    <div class="progress-meta-summary-block">
+                        <div class="motivational-status-headline" id="motivational-status-text">Project barely started</div>
+                        <div class="completion-statistics-grid">
+                            <div class="stat-mini-pill">
+                                <div class="lbl">Tasks Status</div>
+                                <div class="val" id="stats-tasks-ratio">0 / 0</div>
+                            </div>
+                            <div class="stat-mini-pill">
+                                <div class="lbl">Remaining Workload</div>
+                                <div class="val" id="stats-workload-left">100%</div>
+                            </div>
+                            <div class="stat-mini-pill">
+                                <div class="lbl">Machine State</div>
+                                <div class="val" id="stats-hardware-health" style="color: var(--warning);">Incomplete</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Engineering Structural Task Checklist Nodes Stack -->
+                <div class="engineering-accordion-stack" id="engineering-checklist-mounting-point">
+                    <!-- Automatically Structured via Procedural Engine -->
+                </div>
+            </div>
+
+            <!-- Right Side Column Area Matrix: Calendar, Extra Challenges, Arcade Cabinet -->
+            <div class="sidebar-stack-layout">
+                
+                <!-- Interactive Operational Calendar Matrix Module Grid -->
+                <div class="glass-panel calendar-component-panel">
+                    <div class="calendar-nav-row">
+                        <h4 id="calendar-month-year-title">Month Year</h4>
+                        <div class="calendar-nav-actions">
+                            <button class="adjust-btn" onclick="shiftCalendarActiveMonthScope(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                            <button class="adjust-btn" onclick="shiftCalendarActiveMonthScope(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid-chassis" id="calendar-grid-mounting-node">
+                        <!-- Filled at structural loader calculations iterations -->
+                    </div>
+                </div>
+
+                <!-- Dynamic Messaging & Target Daily Agenda Container Cards Layout -->
+                <div class="glass-panel motivational-widget-panel">
+                    <div style="display:flex; gap:10px; align-items:flex-start;">
+                        <i class="fa-solid fa-quote-left quote-icon-mark"></i>
+                        <div class="quote-string-render" id="quote-box-string-target">"Arduino won't code itself. Initialize hardware layers immediately."</div>
+                    </div>
+                    <div class="notification-mini-card">
+                        <i class="fa-solid fa-bell" style="color: var(--accent); margin-right: 6px;"></i>
+                        <span style="font-weight:600; color:var(--text-secondary);">Daily Agenda Target:</span>
+                        <span id="daily-challenge-string" style="color:var(--text-primary);">Verify peristaltic fluid pump output thresholds mapping loops.</span>
+                    </div>
+                </div>
+
+                <!-- Mini-Game Arcade Cabinet Component Container Area -->
+                <div class="glass-panel arcade-cabinet-wrapper">
+                    <div class="game-controls-header">
+                        <h4 style="font-size:0.9rem; text-transform:uppercase; letter-spacing:0.5px;"><i class="fa-solid fa-gamepad" style="color:var(--primary); margin-right:6px;"></i> Shaker Flight Sim</h4>
+                        <div class="game-level-selector">
+                            <button class="level-select-tab active-tab" onclick="adjustGameDifficultySetting(this, 'easy')">Easy</button>
+                            <button class="level-select-tab" onclick="adjustGameDifficultySetting(this, 'normal')">Med</button>
+                            <button class="level-select-tab" onclick="adjustGameDifficultySetting(this, 'hard')">Hard</button>
+                        </div>
+                    </div>
+
+                    <div class="game-viewport-container" id="game-canvas-bounding-frame">
+                        <!-- Play/Reset Interaction Screen Overlays -->
+                        <div class="game-overlay-screen" id="game-state-overlay-block">
+                            <div class="game-overlay-title" id="game-overlay-headline-str">Break Module Equipped</div>
+                            <div class="game-overlay-desc" id="game-overlay-body-str">Steer the flying cocktail mixer glass past dispensing valves and fluid pipeline arrays. Use SPACEBAR, UP-ARROW, or direct screen TAPS to jump.</div>
+                            <button class="game-action-btn" onclick="bootArcadeGameSessionEngine()">Initialize Engine</button>
+                        </div>
+                        <canvas id="game-screen-canvas" width="400" height="260"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Global Dashboard System Footer Details -->
+        <footer class="dashboard-footer">
+            BS Computer Engineering Core Systems Matrix Layout • Epoch Target 2026
+        </footer>
+    </div>
+
+    <!-- Audio FX Signal Generating Pipeline Context Elements -->
+    <script>
+        // Web Audio Synthesizer Pipeline Block
+        let audioSystemMutedState = false;
+        let audioContextInstance = null;
+
+        function initializeAudioContextContext() {
+            if (!audioContextInstance) {
+                audioContextInstance = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function triggerSynthesizedBeepFX(frequency, duration, type = 'sine') {
+            if (audioSystemMutedState) return;
+            try {
+                initializeAudioContextContext();
+                if (!audioContextInstance) return;
+                
+                let oscillator = audioContextInstance.createOscillator();
+                let gainNode = audioContextInstance.createGain();
+                
+                oscillator.type = type;
+                oscillator.frequency.value = frequency;
+                
+                gainNode.gain.setValueAtTime(0.15, audioContextInstance.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContextInstance.currentTime + duration);
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContextInstance.destination);
+                
+                oscillator.start();
+                oscillator.stop(audioContextInstance.currentTime + duration);
+            } catch (e) { console.log("Audio routing blocked by environment policies."); }
+        }
+
+        function toggleAudioMuteState() {
+            audioSystemMutedState = !audioSystemMutedState;
+            const btn = document.getElementById('audio-toggle-trigger');
+            if (audioSystemMutedState) {
+                btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+                btn.style.background = 'rgba(239, 68, 68, 0.1)';
+                btn.style.color = 'var(--danger)';
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+                btn.style.background = 'transparent';
+                btn.style.color = 'var(--text-secondary)';
+                triggerSynthesizedBeepFX(520, 0.08, 'triangle');
+            }
+        }
+
+        // Global Variable Struct Parameters Mapping
+        const FIXED_TARGET_DEFENSE_EPOCH = new Date("August 10, 2026 09:00:00").getTime();
+        const STARTING_PROJECT_HORIZON_EPOCH = new Date("January 1, 2026 00:00:00").getTime();
+
+        const TYPEWRITER_RECORDS_ARRAY = [
+            "DEVELOPMENT OF MICROCONTROLLER-BASED COCKTAIL VENDING MACHINE",
+            "EMBEDDED PARADIGMS AND HARDWARE AUTOMATION MATRIX SYSTEMS",
+            "AUTOMATED BEVERAGE DISPENSING ARCHITECTURE • CPELABS"
+        ];
+
+        const MOTIVATIONAL_QUOTES_POOL = [
+            "Prototype first before panic. Debug systematically.",
+            "Every day wasted reduces structural testing thresholds.",
+            "Arduino pins will not map and code themselves.",
+            "Defense week is approaching. Lock down structural anomalies.",
+            "Small modular calibration loops yield premium final products.",
+            "Minimize latency, optimize structural output flows.",
+            "A well-calibrated pump array never fails a panel validation."
+        ];
+
+        const CHALLENGES_TASKS_POOL = [
+            "Verify peristaltic fluid pump output thresholds mapping loops.",
+            "Audit mechanical gear alignments on cup positioning tracks.",
+            "Stress-test serial communications layer protocols under maximum loads.",
+            "Recalibrate analog currency reading thresholds values validation.",
+            "Refactor UI page presentation structures transitions delays profiles.",
+            "Trace structural grounds distribution layouts paths to avoid line noise artifacts."
+        ];
+
+        // NEW STRUCTURAL HARDWARE PROCESS MATRIX SCHEMA
+        const VENDING_ENGINEERING_CHECKLIST_SCHEMA = [
+            {
+                phaseId: "planning",
+                phaseTitle: "Planning & Design",
+                icon: "fa-solid fa-compass",
+                tasks: [
+                    { id: "p1", text: "Research cocktail vending systems" },
+                    { id: "p2", text: "Finalize machine concept" },
+                    { id: "p3", text: "Create wiring diagram" },
+                    { id: "p4", text: "Create mechanical design sketch" },
+                    { id: "p5", text: "Finalize component list" }
+                ]
+            },
+            {
+                phaseId: "hardware",
+                phaseTitle: "Hardware Preparation",
+                icon: "fa-solid fa-microchip",
+                tasks: [
+                    { id: "h1", text: "Buy Arduino Mega" },
+                    { id: "h2", text: "Buy Raspberry Pi" },
+                    { id: "h3", text: "Buy pumps and tubing" },
+                    { id: "h4", text: "Prepare relay modules" },
+                    { id: "h5", text: "Prepare touchscreen LCD" },
+                    { id: "h6", text: "Prepare power supply" }
+                ]
+            },
+            {
+                phaseId: "mechanical",
+                phaseTitle: "Mechanical Construction",
+                icon: "fa-solid fa-hammer",
+                tasks: [
+                    { id: "m1", text: "Build machine frame" },
+                    { id: "m2", text: "Install bottle holders" },
+                    { id: "m3", text: "Install tubing system" },
+                    { id: "m4", text: "Install cup/drip tray" },
+                    { id: "m5", text: "Mount dispensing nozzles" }
+                ]
+            },
+            {
+                phaseId: "electronics",
+                phaseTitle: "Electronics & Wiring",
+                icon: "fa-solid fa-bolt",
+                tasks: [
+                    { id: "e1", text: "Connect relay modules" },
+                    { id: "e2", text: "Connect pumps" },
+                    { id: "e3", text: "Wire touchscreen LCD" },
+                    { id: "e4", text: "Wire coin acceptor" },
+                    { id: "e5", text: "Organize cable management" }
+                ]
+            },
+            {
+                phaseId: "programming",
+                phaseTitle: "Programming",
+                icon: "fa-solid fa-code",
+                tasks: [
+                    { id: "s1", text: "Program Arduino controls" },
+                    { id: "s2", text: "Program dispensing logic" },
+                    { id: "s3", text: "Program coin validation" },
+                    { id: "s4", text: "Program touchscreen interface" },
+                    { id: "s5", text: "Integrrate Raspberry Pi features" }
+                ]
+            },
+            {
+                phaseId: "testing",
+                phaseTitle: "Testing & Calibration",
+                icon: "fa-solid fa-flask-vial",
+                tasks: [
+                    { id: "t1", text: "Test pumps" },
+                    { id: "t2", text: "Test dispensing accuracy" },
+                    { id: "t3", text: "Fix leakage issues" },
+                    { id: "t4", text: "Test response time" },
+                    { id: "t5", text: "Run multiple dispensing trials" }
+                ]
+            },
+            {
+                phaseId: "finalization",
+                phaseTitle: "Finalization",
+                icon: "fa-solid fa-award",
+                tasks: [
+                    { id: "f1", text: "Clean machine appearance" },
+                    { id: "f2", text: "Final system debugging" },
+                    { id: "f3", text: "Prepare demo setup" },
+                    { id: "f4", text: "Final prototype completion" },
+                    { id: "f5", text: "Ready for defense presentation" }
+                ]
+            }
+        ];
+
+        let calendarActiveMonthPointer = new Date().getMonth();
+        let calendarActiveYearPointer = new Date().getFullYear();
+
+        // Subtitle Typewriter Effect Animation Module Engine
+        let activeRecordIdx = 0;
+        let characterCursorIdx = 0;
+        let isReversingTypewriter = false;
+        const typewriterTargetNode = document.getElementById('typewriter-target');
+
+        function executionTypewriterLoopCycle() {
+            let activeRecordTextStr = TYPEWRITER_RECORDS_ARRAY[activeRecordIdx];
+            if (!isReversingTypewriter) {
+                typewriterTargetNode.innerText = activeRecordTextStr.substring(0, characterCursorIdx + 1);
+                characterCursorIdx++;
+                if (characterCursorIdx === activeRecordTextStr.length) {
+                    isReversingTypewriter = true;
+                    setTimeout(executionTypewriterLoopCycle, 2400);
+                    return;
+                }
+            } else {
+                typewriterTargetNode.innerText = activeRecordTextStr.substring(0, characterCursorIdx - 1);
+                characterCursorIdx--;
+                if (characterCursorIdx === 0) {
+                    isReversingTypewriter = false;
+                    activeRecordIdx = (activeRecordIdx + 1) % TYPEWRITER_RECORDS_ARRAY.length;
+                }
+            }
+            setTimeout(executionTypewriterLoopCycle, isReversingTypewriter ? 30 : 60);
+        }
+
+        // Strict Monday-to-Friday Real-Time Vector Engine
+        function computeTrueOperationalTimelineMetrics() {
+            const currentSystemEpochTime = new Date();
+            const targetDeadlineDateObject = new Date(FIXED_TARGET_DEFENSE_EPOCH);
+
+            if (currentSystemEpochTime >= targetDeadlineDateObject) {
+                return { months: 0, weeks: 0, netWorkingDays: 0, hours: 0, minutes: 0, seconds: 0, totalDevelopmentHours: 0 };
+            }
+
+            // Loop and trace true working day intervals across the calendar matrix
+            let calendarEvaluationCursor = new Date(currentSystemEpochTime.getTime());
+            let computedNetWorkingDaysCount = 0;
+
+            while (calendarEvaluationCursor <= targetDeadlineDateObject) {
+                const dayOfWeekNumericalIdx = calendarEvaluationCursor.getDay();
+                if (dayOfWeekNumericalIdx !== 0 && dayOfWeekNumericalIdx !== 6) { // Skip Sunday(0) and Saturday(6)
+                    computedNetWorkingDaysCount++;
+                }
+                calendarEvaluationCursor.setDate(calendarEvaluationCursor.getDate() + 1);
+            }
+
+            const rawDeltaTimeMilliseconds = FIXED_TARGET_DEFENSE_EPOCH - currentSystemEpochTime.getTime();
+            const absoluteTotalSeconds = Math.floor(rawDeltaTimeMilliseconds / 1000);
+            const absoluteTotalMinutes = Math.floor(absoluteTotalSeconds / 60);
+            const absoluteTotalHours = Math.floor(absoluteTotalMinutes / 60);
+
+            const brokenMonths = Math.floor(computedNetWorkingDaysCount / 21.67);
+            const brokenWeeks = Math.floor(computedNetWorkingDaysCount / 5);
+
+            return {
+                months: brokenMonths,
+                weeks: brokenWeeks,
+                netWorkingDays: computedNetWorkingDaysCount,
+                hours: absoluteTotalHours % 24,
+                minutes: absoluteTotalMinutes % 60,
+                seconds: absoluteTotalSeconds % 60,
+                totalDevelopmentHours: computedNetWorkingDaysCount * 8
+            };
+        }
+
+        // Global System Chronometer Sync Cycle Animation loops
+        function executeGlobalTelemetrySyncCycle() {
+            const timeVector = computeTrueOperationalTimelineMetrics();
+            
+            document.getElementById('cnt-months').innerText = String(timeVector.months).padStart(2, '0');
+            document.getElementById('cnt-weeks').innerText = String(timeVector.weeks).padStart(2, '0');
+            document.getElementById('cnt-days').innerText = String(timeVector.netWorkingDays).padStart(2, '0');
+            document.getElementById('cnt-hours').innerText = String(timeVector.hours).padStart(2, '0');
+            document.getElementById('cnt-minutes').innerText = String(timeVector.minutes).padStart(2, '0');
+            document.getElementById('cnt-seconds').innerText = String(timeVector.seconds).padStart(2, '0');
+
+            document.getElementById('calc-working-days').innerText = timeVector.netWorkingDays;
+            document.getElementById('calc-dev-hours').innerText = timeVector.totalDevelopmentHours.toLocaleString();
+
+            const currentSystemEpochTime = new Date();
+            const fullLifecycleSpanRange = FIXED_TARGET_DEFENSE_EPOCH - STARTING_PROJECT_HORIZON_EPOCH;
+            const absoluteElapsedLifecycleSpan = currentSystemEpochTime.getTime() - STARTING_PROJECT_HORIZON_EPOCH;
+            
+            let lifecycleCompletionRatio = (absoluteElapsedLifecycleSpan / fullLifecycleSpanRange) * 100;
+            lifecycleCompletionRatio = Math.max(0, Math.min(100, lifecycleCompletionRatio));
+
+            const pressureBarFillNode = document.getElementById('pressure-bar-fill');
+            const pressureStatusBadgeNode = document.getElementById('pressure-status-badge');
+
+            pressureBarFillNode.style.width = `${lifecycleCompletionRatio}%`;
+
+            if (timeVector.netWorkingDays > 60) {
+                pressureStatusBadgeNode.innerText = "Safe Progress";
+                pressureStatusBadgeNode.className = "pressure-status-pill";
+                pressureBarFillNode.style.background = "linear-gradient(90deg, #10b981, #34d399)";
+            } else if (timeVector.netWorkingDays <= 60 && timeVector.netWorkingDays > 25) {
+                pressureStatusBadgeNode.innerText = "Warning Zone";
+                pressureStatusBadgeNode.className = "pressure-status-pill zone-warning";
+                pressureBarFillNode.style.background = "linear-gradient(90deg, #f59e0b, #fbbf24)";
+            } else {
+                pressureStatusBadgeNode.innerText = "Critical Deadline";
+                pressureStatusBadgeNode.className = "pressure-status-pill zone-danger";
+                pressureBarFillNode.style.background = "linear-gradient(90deg, #ef4444, #f87171)";
+            }
+
+            const liveClockDigitsNode = document.getElementById('live-clock-digits');
+            const liveDateStringNode = document.getElementById('live-date-string');
+            
+            let rightNowDateObj = new Date();
+            let hoursValue = rightNowDateObj.getHours();
+            let minutesValue = rightNowDateObj.getMinutes();
+            let secondsValue = rightNowDateObj.getSeconds();
+            let amPmStringMarker = hoursValue >= 12 ? 'PM' : 'AM';
+            
+            hoursValue = hoursValue % 12;
+            hoursValue = hoursValue ? hoursValue : 12;
+            
+            liveClockDigitsNode.innerText = `${String(hoursValue).padStart(2, '0')}:${String(minutesValue).padStart(2, '0')}:${String(secondsValue).padStart(2, '0')} ${amPmStringMarker}`;
+            liveDateStringNode.innerText = rightNowDateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        // PROCEDURAL ENGINEERING CHEKLIST AND OVERALL TRACKER ENGINE
+        function buildEngineeringChecklistDashboard() {
+            const mountingPoint = document.getElementById('engineering-checklist-mounting-point');
+            mountingPoint.innerHTML = '';
+
+            VENDING_ENGINEERING_CHECKLIST_SCHEMA.forEach(phase => {
+                const phaseCard = document.createElement('div');
+                phaseCard.className = "checklist-phase-card";
+                
+                phaseCard.innerHTML = `
+                    <div class="phase-header-trigger" onclick="togglePhaseExpansionWrapper(this)">
+                        <div class="phase-title-flex">
+                            <div class="phase-icon-box"><i class="${phase.icon}"></i></div>
+                            <span class="phase-title-text">${phase.phaseTitle}</span>
+                        </div>
+                        <span class="phase-completion-tag" id="tag-completion-${phase.phaseId}">0/0 Done</span>
+                    </div>
+                    <div class="phase-tasks-wrapper" id="box-wrapper-${phase.phaseId}">
+                        <!-- Injected Rows -->
+                    </div>
+                `;
+                mountingPoint.appendChild(phaseCard);
+
+                const rowsContainer = phaseCard.querySelector(`#box-wrapper-${phase.phaseId}`);
+                phase.tasks.forEach(task => {
+                    const isChecked = localStorage.getItem(`vending_task_${task.id}`) === 'true';
+                    
+                    const rowNode = document.createElement('div');
+                    rowNode.className = `task-item-row ${isChecked ? 'task-completed-state' : ''}`;
+                    rowNode.setAttribute('data-task-id', task.id);
+                    rowNode.setAttribute('onclick', `toggleTaskItemEngagement('${task.id}')`);
+                    
+                    rowNode.innerHTML = `
+                        <div class="custom-checkbox-node">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <span class="task-label-string">${task.text}</span>
+                    `;
+                    rowsContainer.appendChild(rowNode);
+                });
+            });
+
+            evaluateOverallProjectProgressState();
+        }
+
+        function togglePhaseExpansionWrapper(headerElement) {
+            const wrapper = headerElement.nextElementSibling;
+            if (wrapper.style.display === 'none') {
+                wrapper.style.display = 'flex';
+                triggerSynthesizedBeepFX(450, 0.04, 'sine');
+            } else {
+                wrapper.style.display = 'none';
+                triggerSynthesizedBeepFX(400, 0.04, 'sine');
+            }
+        }
+
+        function toggleTaskItemEngagement(taskId) {
+            const storageKey = `vending_task_${taskId}`;
+            const previousState = localStorage.getItem(storageKey) === 'true';
+            const newState = !previousState;
+            
+            localStorage.setItem(storageKey, String(newState));
+            
+            const targetRow = document.querySelector(`[data-task-id="${taskId}"]`);
+            if (newState) {
+                targetRow.classList.add('task-completed-state');
+                triggerSynthesizedBeepFX(650, 0.08, 'sine');
+            } else {
+                targetRow.classList.remove('task-completed-state');
+                triggerSynthesizedBeepFX(480, 0.06, 'triangle');
+            }
+
+            evaluateOverallProjectProgressState();
+        }
+
+        function evaluateOverallProjectProgressState() {
+            let totalTasksCount = 0;
+            let totalCheckedCount = 0;
+
+            VENDING_ENGINEERING_CHECKLIST_SCHEMA.forEach(phase => {
+                let phaseTotal = phase.tasks.length;
+                let phaseChecked = 0;
+
+                phase.tasks.forEach(task => {
+                    totalTasksCount++;
+                    if (localStorage.getItem(`vending_task_${task.id}`) === 'true') {
+                        phaseChecked++;
+                        totalCheckedCount++;
+                    }
+                });
+
+                document.getElementById(`tag-completion-${phase.phaseId}`).innerText = `${phaseChecked}/${phaseTotal} Done`;
+            });
+
+            // Calculate precise macro metrics percentage ratios
+            let macroPercentage = totalTasksCount > 0 ? Math.round((totalCheckedCount / totalTasksCount) * 100) : 0;
+            
+            // Core DOM node elements mapping animations updates
+            document.getElementById('macro-percentage-num').innerText = `${macroPercentage}%`;
+            document.getElementById('stats-tasks-ratio').innerText = `${totalCheckedCount} / ${totalTasksCount}`;
+            document.getElementById('stats-workload-left').innerText = `${100 - macroPercentage}%`;
+
+            // Adjust SVG Ring Dash Offset parameter tracking properties (Circumference ~ 408)
+            const ringFillNode = document.getElementById('macro-svg-ring-fill');
+            let adjustedOffset = 408 - (408 * macroPercentage / 100);
+            ringFillNode.style.strokeDashoffset = adjustedOffset;
+
+            // Compute Motivational status texts maps and health pills indicators
+            const statusHeadlineNode = document.getElementById('motivational-status-text');
+            const hardwareHealthNode = document.getElementById('stats-hardware-health');
+
+            if (macroPercentage <= 25) {
+                statusHeadlineNode.innerText = "Project barely started";
+                statusHeadlineNode.style.color = "var(--danger)";
+                hardwareHealthNode.innerText = "Incomplete";
+                hardwareHealthNode.style.color = "var(--danger)";
+            } else if (macroPercentage > 25 && macroPercentage <= 50) {
+                statusHeadlineNode.innerText = "Development in progress";
+                statusHeadlineNode.style.color = "var(--warning)";
+                hardwareHealthNode.innerText = "Sub-Systems On";
+                hardwareHealthNode.style.color = "var(--warning)";
+            } else if (macroPercentage > 50 && macroPercentage <= 75) {
+                statusHeadlineNode.innerText = "Prototype taking shape";
+                statusHeadlineNode.style.color = "var(--accent)";
+                hardwareHealthNode.innerText = "Assembling";
+                hardwareHealthNode.style.color = "var(--accent)";
+            } else if (macroPercentage > 75 && macroPercentage <= 99) {
+                statusHeadlineNode.innerText = "Almost defense-ready";
+                statusHeadlineNode.style.color = "var(--primary)";
+                hardwareHealthNode.innerText = "Staging Mode";
+                hardwareHealthNode.style.color = "var(--primary)";
+            } else {
+                statusHeadlineNode.innerText = "Machine ready for final defense";
+                statusHeadlineNode.style.color = "var(--success)";
+                hardwareHealthNode.innerText = "Operational";
+                hardwareHealthNode.style.color = "var(--success)";
+            }
+        }
+
+        // Dashboard Interactive Calendar Generating Grid Engine
+        function renderDashboardGridCalendarStructure() {
+            const mountingGridNode = document.getElementById('calendar-grid-mounting-node');
+            mountingGridNode.innerHTML = '';
+
+            const monthNamesRegistry = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            document.getElementById('calendar-month-year-title').innerText = `${monthNamesRegistry[calendarActiveMonthPointer]} ${calendarActiveYearPointer}`;
+
+            const calendarDaysShortNames = ["S", "M", "T", "W", "T", "F", "S"];
+            calendarDaysShortNames.forEach(dHead => {
+                const headerCellDiv = document.createElement('div');
+                headerCellDiv.className = "calendar-header-day";
+                headerCellDiv.innerText = dHead;
+                mountingGridNode.appendChild(headerCellDiv);
+            });
+
+            const indexFirstDayOfTargetMonth = new Date(calendarActiveYearPointer, calendarActiveMonthPointer, 1).getDay();
+            const absoluteDaysInTargetMonthCount = new Date(calendarActiveYearPointer, calendarActiveMonthPointer + 1, 0).getDate();
+
+            for (let emptyPadIdx = 0; emptyPadIdx < indexFirstDayOfTargetMonth; emptyPadIdx++) {
+                const blankSpacerNode = document.createElement('div');
+                blankSpacerNode.className = "calendar-grid-cell cell-out";
+                mountingGridNode.appendChild(blankSpacerNode);
+            }
+
+            let evaluatedDateComparisonObj = new Date();
+            let fixedDeadlineDateObj = new Date(FIXED_TARGET_DEFENSE_EPOCH);
+
+            for (let explicitDayNumber = 1; explicitDayNumber <= absoluteDaysInTargetMonthCount; explicitDayNumber++) {
+                const dayGridCellNode = document.createElement('div');
+                dayGridCellNode.className = "calendar-grid-cell";
+                dayGridCellNode.innerText = explicitDayNumber;
+
+                let evaluationLoopDateObj = new Date(calendarActiveYearPointer, calendarActiveMonthPointer, explicitDayNumber);
+                let dayOfWeekIndexValue = evaluationLoopDateObj.getDay();
+
+                if (dayOfWeekIndexValue === 0 || dayOfWeekIndexValue === 6) {
+                    dayGridCellNode.classList.add('cell-weekend');
+                }
+                if (evaluatedDateComparisonObj.getDate() === explicitDayNumber && evaluatedDateComparisonObj.getMonth() === calendarActiveMonthPointer && evaluatedDateComparisonObj.getFullYear() === calendarActiveYearPointer) {
+                    dayGridCellNode.classList.add('cell-today');
+                }
+                if (fixedDeadlineDateObj.getDate() === explicitDayNumber && fixedDeadlineDateObj.getMonth() === calendarActiveMonthPointer && fixedDeadlineDateObj.getFullYear() === calendarActiveYearPointer) {
+                    dayGridCellNode.classList.add('cell-deadline');
+                }
+
+                mountingGridNode.appendChild(dayGridCellNode);
+            }
+        }
+
+        function shiftCalendarActiveMonthScope(directionDeltaOffset) {
+            calendarActiveMonthPointer += directionDeltaOffset;
+            if (calendarActiveMonthPointer > 11) {
+                calendarActiveMonthPointer = 0;
+                calendarActiveYearPointer++;
+            } else if (calendarActiveMonthPointer < 0) {
+                calendarActiveMonthPointer = 11;
+                calendarActiveYearPointer--;
+            }
+            renderDashboardGridCalendarStructure();
+            triggerSynthesizedBeepFX(440, 0.05, 'triangle');
+        }
+
+        // Motivational Widgets Cycle Management Engine
+        function refreshWidgetsContentPayloadsStrings() {
+            let quoteIdx = Math.floor(Math.random() * MOTIVATIONAL_QUOTES_POOL.length);
+            let challengeIdx = Math.floor(Math.random() * CHALLENGES_TASKS_POOL.length);
+
+            document.getElementById('quote-box-string-target').innerText = `"${MOTIVATIONAL_QUOTES_POOL[quoteIdx]}"`;
+            document.getElementById('daily-challenge-string').innerText = CHALLENGES_TASKS_POOL[challengeIdx];
+        }
+
+        // Background Particle Flow Layer Construction
+        const backgroundCanvasNode = document.getElementById('particles-canvas');
+        const backgroundCanvasContext2D = backgroundCanvasNode.getContext('2d');
+        let arrayLivingParticlesCollection = [];
+
+        function standardizeBackgroundCanvasViewportSize() {
+            backgroundCanvasNode.width = window.innerWidth;
+            backgroundCanvasNode.height = window.innerHeight;
+        }
+
+        class EngineeringGridFloatParticle {
+            constructor() {
+                this.x = Math.random() * backgroundCanvasNode.width;
+                this.y = Math.random() * backgroundCanvasNode.height;
+                this.dimensionRadius = Math.random() * 2 + 1;
+                this.speedVelocityX = (Math.random() - 0.5) * 0.4;
+                this.speedVelocityY = (Math.random() - 0.5) * 0.4;
+                this.alphaOpacity = Math.random() * 0.3 + 0.1;
+            }
+            renderNodeFrame() {
+                backgroundCanvasContext2D.beginPath();
+                backgroundCanvasContext2D.arc(this.x, this.y, this.dimensionRadius, 0, Math.PI * 2);
+                let currentHexModeColor = document.body.getAttribute('data-theme') === 'dark' ? '255, 255, 255' : '6, 182, 212';
+                backgroundCanvasContext2D.fillStyle = `rgba(${currentHexModeColor}, ${this.alphaOpacity})`;
+                backgroundCanvasContext2D.fill();
+            }
+            repositionMotionTracking() {
+                this.x += this.speedVelocityX;
+                this.y += this.speedVelocityY;
+                if (this.x < 0 || this.x > backgroundCanvasNode.width) this.speedVelocityX *= -1;
+                if (this.y < 0 || this.y > backgroundCanvasNode.height) this.speedVelocityY *= -1;
+            }
+        }
+
+        function buildAestheticParticlesChassisMatrixPool() {
+            arrayLivingParticlesCollection = [];
+            const targetDensityMetricsCount = Math.min(50, Math.floor(window.innerWidth / 30));
+            for (let idx = 0; idx < targetDensityMetricsCount; idx++) {
+                arrayLivingParticlesCollection.push(new EngineeringGridFloatParticle());
+            }
+        }
+
+        function executionGlobalCanvasRenderingEngineLoop() {
+            backgroundCanvasContext2D.clearRect(0, 0, backgroundCanvasNode.width, backgroundCanvasNode.height);
+            arrayLivingParticlesCollection.forEach(particleNode => {
+                particleNode.repositionMotionTracking();
+                particleNode.renderNodeFrame();
+            });
+            requestAnimationFrame(executionGlobalCanvasRenderingEngineLoop);
+        }
+
+        // Flappy Shaker Flying Arcade Engine Component Script Blocks
+        const gameCanvasNode = document.getElementById('game-screen-canvas');
+        const gameContext2D = gameCanvasNode.getContext('2d');
+        
+        let activeDifficultyKey = 'easy';
+        let isArcadeGameEngineRunning = false;
+        let flightScoreValueCounter = 0;
+        
+        let playerCoordinateY = 110;
+        let playerVelocityVectorY = 0;
+        
+        let difficultyGainsProfiles = {
+            easy: { gravity: 0.22, jumpForce: -4.4, speed: 1.8, spaceGap: 100 },
+            normal: { gravity: 0.28, jumpForce: -5.2, speed: 2.4, spaceGap: 85 },
+            hard: { gravity: 0.35, jumpForce: -6.0, speed: 3.2, spaceGap: 70 }
+        };
+
+        let arrayProceduralObstaclesPipes = [];
+        let systemGameTickCounter = 0;
+
+        function adjustGameDifficultySetting(buttonContextNode, targetedDifficultyKey) {
+            document.querySelectorAll('.level-select-tab').forEach(tab => tab.classList.remove('active-tab'));
+            buttonContextNode.classList.add('active-tab');
+            activeDifficultyKey = targetedDifficultyKey;
+            triggerSynthesizedBeepFX(600, 0.05, 'sine');
+            terminateArcadeSessionInstance(false);
+        }
+
+        function triggerPlayerFlightFlapAction() {
+            if (isArcadeGameEngineRunning) {
+                let currentProfile = difficultyGainsProfiles[activeDifficultyKey];
+                playerVelocityVectorY = currentProfile.jumpForce;
+                triggerSynthesizedBeepFX(300, 0.04, 'triangle');
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if ((e.code === 'Space' || e.code === 'ArrowUp') && isArcadeGameEngineRunning) {
+                e.preventDefault();
+                triggerPlayerFlightFlapAction();
+            }
+        });
+        gameCanvasNode.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            triggerPlayerFlightFlapAction();
+        });
+        gameCanvasNode.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            triggerPlayerFlightFlapAction();
+        });
+
+        function bootArcadeGameSessionEngine() {
+            document.getElementById('game-state-overlay-block').style.display = 'none';
+            playerCoordinateY = 110;
+            playerVelocityVectorY = 0;
+            flightScoreValueCounter = 0;
+            arrayProceduralObstaclesPipes = [];
+            systemGameTickCounter = 0;
+            isArcadeGameEngineRunning = true;
+            
+            triggerSynthesizedBeepFX(587.33, 0.1, 'sine');
+            setTimeout(() => triggerSynthesizedBeepFX(880, 0.15, 'sine'), 100);
+
+            executionArcadeGameFrameLoop();
+        }
+
+        function executionArcadeGameFrameLoop() {
+            if (!isArcadeGameEngineRunning) return;
+
+            let currentProfile = difficultyGainsProfiles[activeDifficultyKey];
+            gameContext2D.clearRect(0, 0, gameCanvasNode.width, gameCanvasNode.height);
+
+            playerVelocityVectorY += currentProfile.gravity;
+            playerCoordinateY += playerVelocityVectorY;
+
+            if (playerCoordinateY > gameCanvasNode.height - 24 || playerCoordinateY < 0) {
+                terminateArcadeSessionInstance(true);
+                return;
+            }
+
+            gameContext2D.save();
+            gameContext2D.fillStyle = '#22d3ee';
+            gameContext2D.shadowBlur = 8;
+            gameContext2D.shadowColor = '#06b6d4';
+            
+            gameContext2D.beginPath();
+            gameContext2D.moveTo(25, playerCoordinateY);
+            gameContext2D.lineTo(45, playerCoordinateY);
+            gameContext2D.lineTo(37, playerCoordinateY + 16);
+            gameContext2D.lineTo(37, playerCoordinateY + 24);
+            gameContext2D.lineTo(43, playerCoordinateY + 24);
+            gameContext2D.lineTo(43, playerCoordinateY + 26);
+            gameContext2D.lineTo(27, playerCoordinateY + 26);
+            gameContext2D.lineTo(27, playerCoordinateY + 24);
+            gameContext2D.lineTo(33, playerCoordinateY + 24);
+            gameContext2D.lineTo(33, playerCoordinateY + 16);
+            gameContext2D.closePath();
+            gameContext2D.fill();
+            gameContext2D.restore();
+
+            systemGameTickCounter++;
+            if (systemGameTickCounter % 100 === 0) {
+                let baselineSafetyPaddingHeight = 30;
+                let availableVerticalTrackRange = gameCanvasNode.height - currentProfile.spaceGap - (baselineSafetyPaddingHeight * 2);
+                let computedTopPipeEndPosition = baselineSafetyPaddingHeight + Math.floor(Math.random() * availableVerticalTrackRange);
+
+                arrayProceduralObstaclesPipes.push({
+                    horizontalX: gameCanvasNode.width,
+                    topBoundY: computedTopPipeEndPosition,
+                    bottomStartBoundY: computedTopPipeEndPosition + currentProfile.spaceGap,
+                    isPassedByPlayer: false
+                });
+            }
+
+            for (let pipeIdx = arrayProceduralObstaclesPipes.length - 1; pipeIdx >= 0; pipeIdx--) {
+                let currentPipe = arrayProceduralObstaclesPipes[pipeIdx];
+                currentPipe.horizontalX -= currentProfile.speed;
+
+                gameContext2D.fillStyle = document.body.getAttribute('data-theme') === 'dark' ? '#1e293b' : '#cbd5e1';
+                gameContext2D.strokeStyle = '#06b6d4';
+                gameContext2D.lineWidth = 2;
+
+                gameContext2D.fillRect(currentPipe.horizontalX, 0, 32, currentPipe.topBoundY);
+                gameContext2D.strokeRect(currentPipe.horizontalX, -2, 32, currentPipe.topBoundY + 2);
+
+                gameContext2D.fillRect(currentPipe.horizontalX, currentPipe.bottomStartBoundY, 32, gameCanvasNode.height - currentPipe.bottomStartBoundY);
+                gameContext2D.strokeRect(currentPipe.horizontalX, currentPipe.bottomStartBoundY, 32, gameCanvasNode.height - currentPipe.bottomStartBoundY + 2);
+
+                if (
+                    45 > currentPipe.horizontalX && 
+                    25 < currentPipe.horizontalX + 32 && 
+                    (playerCoordinateY < currentPipe.topBoundY || playerCoordinateY + 24 > currentPipe.bottomStartBoundY)
+                ) {
+                    terminateArcadeSessionInstance(true);
+                    return;
+                }
+
+                if (!currentPipe.isPassedByPlayer && currentPipe.horizontalX + 32 < 25) {
+                    currentPipe.isPassedByPlayer = true;
+                    flightScoreValueCounter++;
+                    triggerSynthesizedBeepFX(880, 0.05, 'sine');
+                }
+
+                if (currentPipe.horizontalX < -40) {
+                    arrayProceduralObstaclesPipes.splice(pipeIdx, 1);
+                }
+            }
+
+            gameContext2D.fillStyle = document.body.getAttribute('data-theme') === 'dark' ? '#ffffff' : '#0f172a';
+            gameContext2D.font = 'bold 0.85rem monospace';
+            gameContext2D.fillText(`DISPENSED: ${flightScoreValueCounter}`, 14, 24);
+
+            requestAnimationFrame(executionArcadeGameFrameLoop);
+        }
+
+        function terminateArcadeSessionInstance(triggerExplosionBeep = true) {
+            isArcadeGameEngineRunning = false;
+            if (triggerExplosionBeep) {
+                triggerSynthesizedBeepFX(150, 0.3, 'sawtooth');
+            }
+            document.getElementById('game-overlay-headline-str').innerText = "System Failure";
+            document.getElementById('game-overlay-body-str').innerText = `Cocktail dispenser frame compromised. Total Score: ${flightScoreValueCounter} points. Clear your buffer parameters queue before restarting structural tasks runs loops.`;
+            document.getElementById('game-state-overlay-block').style.display = 'flex';
+        }
+
+        function drawArcadeGameInitialPlaceholder() {
+            gameContext2D.clearRect(0, 0, gameCanvasNode.width, gameCanvasNode.height);
+            gameContext2D.fillStyle = '#334155';
+            gameContext2D.font = '12px monospace';
+            gameContext2D.textAlign = 'center';
+            gameContext2D.fillText("EMBEDDED SIMULATOR READY", gameCanvasNode.width / 2, gameCanvasNode.height / 2);
+            gameContext2D.textAlign = 'left';
+        }
+
+        // Global UI State Triggers Control Elements
+        function toggleDashboardThemeSpec() {
+            const bodyNode = document.body;
+            const themeTriggerIcon = document.querySelector('#theme-toggle-trigger i');
+            
+            if (bodyNode.getAttribute('data-theme') === 'light') {
+                bodyNode.setAttribute('data-theme', 'dark');
+                themeTriggerIcon.className = "fa-solid fa-sun";
+            } else {
+                bodyNode.setAttribute('data-theme', 'light');
+                themeTriggerIcon.className = "fa-solid fa-moon";
+            }
+            triggerSynthesizedBeepFX(400, 0.05, 'sine');
+        }
+
+        function toggleScreenExpansionState() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen();
+            }
+            triggerSynthesizedBeepFX(460, 0.05, 'sine');
+        }
+
+        // Application Structural Initializers Core Scripts Window Hooks Anchors
+        window.addEventListener('load', () => {
+            executionTypewriterLoopCycle();
+            
+            executeGlobalTelemetrySyncCycle();
+            setInterval(executeGlobalTelemetrySyncCycle, 1000);
+
+            buildEngineeringChecklistDashboard();
+            renderDashboardGridCalendarStructure();
+            
+            refreshWidgetsContentPayloadsStrings();
+            setInterval(refreshWidgetsContentPayloadsStrings, 10000);
+
+            standardizeBackgroundCanvasViewportSize();
+            buildAestheticParticlesChassisMatrixPool();
+            executionGlobalCanvasRenderingEngineLoop();
+            drawArcadeGameInitialPlaceholder();
+
+            setTimeout(() => {
+                const loaderNode = document.getElementById('global-app-loader');
+                loaderNode.style.opacity = '0';
+                setTimeout(() => loaderNode.style.display = 'none', 600);
+                triggerSynthesizedBeepFX(523.25, 0.15, 'sine');
+            }, 800);
+        });
+
+        window.addEventListener('resize', () => {
+            standardizeBackgroundCanvasViewportSize();
+            buildAestheticParticlesChassisMatrixPool();
+        });
+    </script>
+</body>
+</html>
